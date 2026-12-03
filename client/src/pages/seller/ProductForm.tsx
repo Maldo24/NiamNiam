@@ -1,0 +1,656 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Art } from '../../components/Art';
+import { Header } from '../../components/Chrome';
+import { Icon } from '../../components/Icon';
+import { Empty, ErrorBanner, Field, Sheet, Stepper } from '../../components/UI';
+import { useToast } from '../../context/ToastContext';
+import { api } from '../../lib/api';
+import { ART_KINDS } from '../../lib/art';
+import { ALERGENOS, CATEGORIAS } from '../../lib/constants';
+import { useFetch } from '../../lib/useFetch';
+import type { Product } from '../../types';
+
+type SizeForm = { label: string; price: string };
+
+const emptyForm = () => ({
+  art: '',
+  category: '',
+  name: '',
+  description: '',
+  sizes: [{ label: '', price: '' }] as SizeForm[],
+  ready: false,
+  madeToOrder: true,
+  leadDays: 2,
+  dailyStock: 10,
+  allergens: [] as string[],
+  recommended: false,
+});
+
+export function ProductForm() {
+  const { id } = useParams();
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const editing = Boolean(id);
+  const { data, loading, error } = useFetch('/businesses/mine');
+  const business = data?.business;
+  const products: Product[] = data?.products || [];
+  const product = editing
+    ? products.find((item) => item.id === id || item.id === String(id))
+    : null;
+
+  const [form, setForm] = useState(emptyForm);
+  const [initFor, setInitFor] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState(false);
+  const [sheet, setSheet] = useState<null | 'art' | 'category'>(null);
+  const [categoryQuery, setCategoryQuery] = useState('');
+
+  useEffect(() => {
+    if (editing) {
+      if (!product || initFor === product.id) return;
+      setForm({
+        art: product.art || '',
+        category: product.category || '',
+        name: product.name || '',
+        description: product.description || '',
+        sizes: product.sizes.length
+          ? product.sizes.map((size) => ({
+              label: size.label,
+              price: String(size.price),
+            }))
+          : [{ label: '', price: '' }],
+        ready: Boolean(product.ready),
+        madeToOrder: product.madeToOrder !== false,
+        leadDays: product.leadDays || 1,
+        dailyStock: product.dailyStock || 10,
+        allergens: [...(product.allergens || [])],
+        recommended: Boolean(product.recommended),
+      });
+      setInitFor(product.id);
+      return;
+    }
+    if (initFor === '__new') return;
+    setForm({ ...emptyForm(), category: params.get('cat') || '' });
+    setInitFor('__new');
+  }, [editing, product, initFor, params]);
+
+  const categories = useMemo(() => {
+    const list = [
+      ...(business?.categories || []),
+      ...CATEGORIAS,
+      form.category,
+    ].filter(Boolean);
+    return [...new Set(list)];
+  }, [business?.categories, form.category]);
+
+  const filteredCategories = categories.filter((category) =>
+    category.toLowerCase().includes(categoryQuery.trim().toLowerCase())
+  );
+  const canCreate =
+    categoryQuery.trim().length > 0 &&
+    !categories.some(
+      (category) =>
+        category.toLowerCase() === categoryQuery.trim().toLowerCase()
+    );
+
+  const set = (key: string, value: any) => {
+    setForm((previous) => ({ ...previous, [key]: value }));
+    setErrors((previous) => ({ ...previous, [key]: '' }));
+  };
+
+  const setSize = (index: number, key: keyof SizeForm, value: string) => {
+    setForm((previous) => ({
+      ...previous,
+      sizes: previous.sizes.map((size, position) =>
+        position === index ? { ...size, [key]: value } : size
+      ),
+    }));
+    setErrors((previous) => ({
+      ...previous,
+      [`size-${index}`]: '',
+      [`price-${index}`]: '',
+    }));
+  };
+
+  const addSize = () => {
+    if (form.sizes.length >= 4) return;
+    setForm((previous) => ({
+      ...previous,
+      sizes: [...previous.sizes, { label: '', price: '' }],
+    }));
+  };
+
+  const removeSize = (index: number) => {
+    setForm((previous) => ({
+      ...previous,
+      sizes: previous.sizes.filter((_, position) => position !== index),
+    }));
+  };
+
+  const toggleAllergen = (allergen: string) => {
+    setForm((previous) => ({
+      ...previous,
+      allergens: previous.allergens.includes(allergen)
+        ? previous.allergens.filter((item) => item !== allergen)
+        : [...previous.allergens, allergen],
+    }));
+  };
+
+  const validate = () => {
+    const next: Record<string, string> = {};
+    if (!form.art) next.art = 'Elige una foto para tu producto.';
+    if (!form.category.trim()) {
+      next.category = 'Elige o crea una categoría.';
+    }
+    if (!form.name.trim()) next.name = 'Escribe el nombre del producto.';
+    if (!form.sizes.length) {
+      next.sizes = 'Agrega al menos un tamaño o presentación.';
+    }
+    form.sizes.forEach((size, index) => {
+      if (!size.label.trim()) {
+        next[`size-${index}`] = 'Escribe el tamaño.';
+      }
+      const price = Number(size.price);
+      if (size.price === '' || !Number.isFinite(price) || price < 0) {
+        next[`price-${index}`] = 'Escribe un precio válido.';
+      }
+    });
+    if (form.madeToOrder && form.leadDays < 1) {
+      next.leadDays = 'Los encargos necesitan al menos 1 día de anticipación.';
+    }
+    if (form.ready && form.dailyStock < 1) {
+      next.dailyStock = 'Indica al menos 1 unidad lista por día.';
+    }
+    return next;
+  };
+
+  const save = async () => {
+    const next = validate();
+    setErrors(next);
+    if (Object.keys(next).length) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const payload = {
+      art: form.art,
+      category: form.category.trim(),
+      name: form.name.trim(),
+      description: form.description.trim(),
+      sizes: form.sizes.map((size) => ({
+        label: size.label.trim(),
+        price: Number(size.price),
+      })),
+      ready: form.ready,
+      madeToOrder: form.madeToOrder,
+      leadDays: form.leadDays,
+      dailyStock: form.ready ? form.dailyStock : 0,
+      allergens: form.allergens,
+      recommended: form.recommended,
+    };
+    setSaving(true);
+    try {
+      if (editing) {
+        await api(`/products/${id}`, { method: 'PATCH', body: payload });
+        toast(`Guardaste los cambios de ${payload.name}`);
+      } else {
+        await api('/products', { method: 'POST', body: payload });
+        toast(`Agregaste ${payload.name} a tu catálogo`);
+      }
+      navigate('/vendedor/catalogo');
+    } catch (err: any) {
+      setErrors({ form: err.message || 'No pudimos guardar el producto.' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="scr">
+        <Header title={editing ? 'Editar producto' : 'Agregar producto'} />
+        <div className="content">
+          <div className="sk" style={{ height: 96 }} />
+          <div className="sk" style={{ height: 44 }} />
+          <div className="sk" style={{ height: 44 }} />
+          <div className="sk" style={{ height: 120 }} />
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !business || (editing && !product)) {
+    return (
+      <div className="scr">
+        <Header title={editing ? 'Editar producto' : 'Agregar producto'} />
+        <div className="content">
+          <Empty
+            icon={error ? 'wifi' : 'box'}
+            title={error ? 'No pudimos cargar el producto' : 'Producto no encontrado'}
+            text={
+              error?.message ||
+              'Puede que lo hayas eliminado o que no pertenezca a tu negocio.'
+            }
+          >
+            <button
+              type="button"
+              className="btn btn-p"
+              onClick={() => navigate('/vendedor/catalogo')}
+            >
+              Volver al catálogo
+            </button>
+          </Empty>
+        </div>
+      </div>
+    );
+  }
+
+  const errorCount = Object.values(errors).filter(Boolean).length;
+
+  return (
+    <div className="scr">
+      <Header title={editing ? 'Editar producto' : 'Agregar producto'} />
+      <div className="content">
+        {errorCount ? (
+          <ErrorBanner
+            error={
+              errors.form ||
+              `Faltan ${errorCount} ${
+                errorCount === 1 ? 'dato' : 'datos'
+              } obligatorios. Revisa los campos marcados.`
+            }
+          />
+        ) : null}
+
+        <Field label="Foto del producto" error={errors.art}>
+          <div className="row" style={{ gap: 14 }}>
+            <button
+              type="button"
+              className="ph"
+              onClick={() => setSheet('art')}
+              style={{
+                width: 96,
+                height: 96,
+                borderRadius: 12,
+                overflow: 'hidden',
+                border: `2px dashed ${
+                  errors.art ? 'var(--error)' : 'var(--borde-fuerte)'
+                }`,
+                background: 'var(--blanco)',
+                display: 'grid',
+                placeItems: 'center',
+                padding: 0,
+                flex: 'none',
+              }}
+              aria-label={form.art ? 'Cambiar foto' : 'Elegir foto'}
+            >
+              {form.art ? (
+                <Art kind={form.art} />
+              ) : (
+                <span
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    fontSize: 12,
+                    fontWeight: 600,
+                    color: 'var(--texto-2)',
+                    gap: 4,
+                  }}
+                >
+                  <Icon name="camera" />
+                  Elegir foto
+                </span>
+              )}
+            </button>
+            <p className="muted">
+              {form.art
+                ? 'Toca la foto para cambiarla.'
+                : 'Una foto clara ayuda al cliente a decidir.'}
+            </p>
+          </div>
+        </Field>
+
+        <Field
+          label="Categoría"
+          error={errors.category}
+          hint="Si no está la que necesitas, puedes crearla."
+        >
+          <button
+            type="button"
+            className="picker"
+            onClick={() => {
+              setCategoryQuery('');
+              setSheet('category');
+            }}
+            aria-haspopup="dialog"
+          >
+            {form.category ? (
+              <span>{form.category}</span>
+            ) : (
+              <span className="ph">Busca o elige una categoría</span>
+            )}
+            <Icon name="search" />
+          </button>
+        </Field>
+
+        <Field label="Nombre del producto" htmlFor="pname" error={errors.name}>
+          <input
+            className={`inp ${errors.name ? 'bad' : ''}`}
+            id="pname"
+            maxLength={40}
+            value={form.name}
+            placeholder="Ej. Torta de vainilla"
+            onChange={(event) => set('name', event.target.value)}
+          />
+        </Field>
+
+        <Field
+          label="Descripción"
+          optional
+          htmlFor="pdesc"
+          hint={`${form.description.length}/120`}
+        >
+          <textarea
+            className="inp"
+            id="pdesc"
+            maxLength={120}
+            value={form.description}
+            placeholder="Ingredientes, relleno, cobertura"
+            onChange={(event) => set('description', event.target.value)}
+          />
+        </Field>
+
+        <div className="field">
+          <span className="flabel">Tamaños y precios</span>
+          {form.sizes.map((size, index) => (
+            <div
+              className="grid2"
+              style={{
+                gridTemplateColumns: '1fr 110px auto',
+                alignItems: 'start',
+              }}
+              key={index}
+            >
+              <div className={`field ${errors[`size-${index}`] ? 'err' : ''}`}>
+                <input
+                  className="inp"
+                  placeholder={
+                    index ? 'Ej. Grande' : 'Ej. Mediana o Unidad'
+                  }
+                  value={size.label}
+                  aria-label={`Tamaño ${index + 1}`}
+                  onChange={(event) =>
+                    setSize(index, 'label', event.target.value)
+                  }
+                />
+                {errors[`size-${index}`] ? (
+                  <p className="ferr">
+                    <Icon name="alert" />
+                    {errors[`size-${index}`]}
+                  </p>
+                ) : null}
+              </div>
+              <div className={`field ${errors[`price-${index}`] ? 'err' : ''}`}>
+                <div style={{ position: 'relative' }}>
+                  <span
+                    style={{
+                      position: 'absolute',
+                      left: 12,
+                      top: 13,
+                      color: 'var(--texto-2)',
+                      fontWeight: 600,
+                    }}
+                  >
+                    Bs
+                  </span>
+                  <input
+                    className="inp"
+                    inputMode="numeric"
+                    placeholder="0"
+                    value={size.price}
+                    style={{ paddingLeft: 40, paddingRight: 12 }}
+                    aria-label={`Precio del tamaño ${index + 1}`}
+                    onChange={(event) =>
+                      setSize(
+                        index,
+                        'price',
+                        event.target.value.replace(/[^\d.]/g, '')
+                      )
+                    }
+                  />
+                </div>
+                {errors[`price-${index}`] ? (
+                  <p className="ferr">
+                    <Icon name="alert" />
+                    {errors[`price-${index}`]}
+                  </p>
+                ) : null}
+              </div>
+              {form.sizes.length > 1 ? (
+                <button
+                  type="button"
+                  className="ibtn"
+                  onClick={() => removeSize(index)}
+                  aria-label="Quitar tamaño"
+                >
+                  <Icon name="trash" />
+                </button>
+              ) : (
+                <span />
+              )}
+            </div>
+          ))}
+          <button
+            type="button"
+            className="btn btn-g"
+            style={{ alignSelf: 'flex-start' }}
+            onClick={addSize}
+            disabled={form.sizes.length >= 4}
+          >
+            <Icon name="plus" />
+            Agregar otro tamaño
+          </button>
+        </div>
+
+        <div className="card stack">
+          <div className="between">
+            <div>
+              <b style={{ fontSize: 14 }}>Anticipación para encargos</b>
+              <p className="hint">
+                Todos tus productos se pueden encargar. El cliente lo pide con{' '}
+                {form.leadDays}{' '}
+                {form.leadDays === 1 ? 'día' : 'días'} o más.
+              </p>
+            </div>
+            <Stepper
+              value={form.leadDays}
+              onChange={(value: number) => set('leadDays', value)}
+              min={1}
+              max={15}
+              label="Días de anticipación"
+            />
+          </div>
+          <hr className="sep" />
+          <label className="between" style={{ cursor: 'pointer' }}>
+            <span>
+              <b style={{ fontSize: 14 }}>También lo tengo listo en tienda</b>
+              <span className="hint" style={{ display: 'block' }}>
+                Para vender el mismo día, con unidades por día
+              </span>
+            </span>
+            <span className="switch">
+              <input
+                type="checkbox"
+                checked={form.ready}
+                aria-label="También lo tengo listo en tienda"
+                onChange={(event) => set('ready', event.target.checked)}
+              />
+              <span />
+            </span>
+          </label>
+          {form.ready ? (
+            <div className="between">
+              <div>
+                <b style={{ fontSize: 14 }}>Unidades listas por día</b>
+                <p className="hint">Lo cambias por fecha en Stock.</p>
+              </div>
+              <Stepper
+                value={form.dailyStock}
+                onChange={(value: number) => set('dailyStock', value)}
+                min={1}
+                max={200}
+                label="Unidades por día"
+              />
+            </div>
+          ) : null}
+        </div>
+
+        <div className="field">
+          <span className="flabel">
+            Alérgenos que contiene{' '}
+            <span className="opt">(se muestran sobre la foto)</span>
+          </span>
+          <div className="chips">
+            {ALERGENOS.map((allergen) => {
+              const active = form.allergens.includes(allergen);
+              return (
+                <button
+                  type="button"
+                  className={`chip ${active ? 'on' : ''}`}
+                  aria-pressed={active}
+                  key={allergen}
+                  onClick={() => toggleAllergen(allergen)}
+                >
+                  {active ? <Icon name="check" /> : null}
+                  {allergen}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <label className="between" style={{ cursor: 'pointer' }}>
+          <span>
+            <b style={{ fontSize: 14 }}>Mostrar en Recomendados</b>
+            <span className="hint" style={{ display: 'block' }}>
+              Aparece arriba en tu negocio
+            </span>
+          </span>
+          <span className="switch">
+            <input
+              type="checkbox"
+              checked={form.recommended}
+              aria-label="Mostrar en Recomendados"
+              onChange={(event) => set('recommended', event.target.checked)}
+            />
+            <span />
+          </span>
+        </label>
+      </div>
+
+      <div className="footer">
+        <button
+          type="button"
+          className="btn btn-s"
+          onClick={() => navigate('/vendedor/catalogo')}
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          className="btn btn-p"
+          onClick={save}
+          disabled={saving}
+        >
+          {saving
+            ? 'Guardando…'
+            : editing
+            ? 'Guardar cambios'
+            : 'Guardar producto'}
+        </button>
+      </div>
+
+      {sheet === 'art' ? (
+        <Sheet title="Elige una foto" onClose={() => setSheet(null)}>
+          <p className="muted">
+            Por ahora usamos ilustraciones. Elige la que mejor represente tu
+            producto.
+          </p>
+          <div className="art-picker">
+            {ART_KINDS.map((kind) => (
+              <button
+                type="button"
+                className={`art-opt ${form.art === kind ? 'on' : ''}`}
+                key={kind}
+                onClick={() => {
+                  set('art', kind);
+                  setSheet(null);
+                }}
+                aria-label={`Foto ${kind}`}
+                aria-pressed={form.art === kind}
+              >
+                <Art kind={kind} />
+                {form.art === kind ? (
+                  <span className="art-check">
+                    <Icon name="check" />
+                  </span>
+                ) : null}
+              </button>
+            ))}
+          </div>
+        </Sheet>
+      ) : null}
+
+      {sheet === 'category' ? (
+        <Sheet title="Categoría" onClose={() => setSheet(null)}>
+          <input
+            className="inp"
+            autoFocus
+            placeholder="Busca o crea una categoría"
+            value={categoryQuery}
+            onChange={(event) => setCategoryQuery(event.target.value)}
+          />
+          {canCreate ? (
+            <button
+              type="button"
+              className="btn btn-s"
+              onClick={() => {
+                set('category', categoryQuery.trim());
+                setSheet(null);
+              }}
+            >
+              <Icon name="plus" />
+              Crear “{categoryQuery.trim()}”
+            </button>
+          ) : null}
+          <div className="list">
+            {filteredCategories.map((category) => (
+              <button
+                type="button"
+                className="li"
+                key={category}
+                onClick={() => {
+                  set('category', category);
+                  setSheet(null);
+                }}
+              >
+                <span className="grow">{category}</span>
+                {form.category === category ? (
+                  <Icon name="check" />
+                ) : (
+                  <Icon name="chev" className="chev" />
+                )}
+              </button>
+            ))}
+            {!filteredCategories.length && !canCreate ? (
+              <p className="muted">No encontramos esa categoría.</p>
+            ) : null}
+          </div>
+        </Sheet>
+      ) : null}
+    </div>
+  );
+}

@@ -1,0 +1,1277 @@
+{
+  "rubros": [
+    "Repostería",
+    "Panadería",
+    "Cafetería",
+    "Heladería",
+    "Comida rápida",
+    "Restaurante",
+    "Otro"
+  ],
+  "zonas": [
+    "Centro",
+    "Queru Queru",
+    "Cala Cala",
+    "Sarco",
+    "Tupuraya",
+    "Vinto",
+    "Sacaba",
+    "Otra"
+  ],
+  "cats": [
+    "Tortas",
+    "Postres",
+    "Galletas y alfajores",
+    "Panes",
+    "Bebidas",
+    "Jugos y licuados",
+    "Helados",
+    "Salados",
+    "Sándwiches",
+    "Pizzas",
+    "Hamburguesas",
+    "Platos"
+  ],
+  "alg": [
+    "Gluten",
+    "Lactosa",
+    "Huevo",
+    "Maní",
+    "Frutos secos",
+    "Soya",
+    "Pescado",
+    "Mariscos",
+    "Sésamo",
+    "Mostaza",
+    "Apio",
+    "Sulfitos"
+  ],
+  "motivos": [
+    "Ya no tengo stock de ese producto",
+    "No puedo atender ese día",
+    "Fuera del horario de atención",
+    "Otro motivo"
+  ],
+  "businesses": [
+    {
+      "id": "dh",
+      "name": "Pastelería Dulce Hogar",
+      "rubro": "Repostería",
+      "km": 1.2,
+      "addr": "Av. América 456",
+      "zona": "Queru Queru",
+      "ref": "Portón café, al lado de la farmacia Bolivia",
+      "pin": [
+        52,
+        46
+      ],
+      "phone": "70098765",
+      "slug": "dulce-hogar",
+      "art": "choco",
+      "week": {
+        "0": null,
+        "1": [
+          "08:00",
+          "20:00"
+        ],
+        "2": [
+          "08:00",
+          "20:00"
+        ],
+        "3": [
+          "08:00",
+          "20:00"
+        ],
+        "4": [
+          "08:00",
+          "20:00"
+        ],
+        "5": [
+          "08:00",
+          "20:00"
+        ],
+        "6": [
+          "09:00",
+          "18:00"
+        ]
+      },
+      "exc": {
+        "9": null
+      },
+      "locs": [
+        {
+          "id": "l1",
+          "name": "Sucursal Queru Queru",
+          "addr": "Av. América 456",
+          "zona": "Queru Queru",
+          "ref": "Portón café, al lado de la farmacia Bolivia",
+          "pin": [
+            52,
+            46
+          ]
+        },
+        {
+          "id": "l2",
+          "name": "Sucursal Centro",
+          "addr": "Calle Sucre 340",
+          "zona": "Centro",
+          "ref": "Galería Central, local 5",
+          "pin": [
+            34,
+            58
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ca",
+      "name": "Café Aroma",
+      "rubro": "Cafetería",
+      "km": 0.8,
+      "addr": "Calle España 210",
+      "zona": "Centro",
+      "ref": "Frente a la plaza Colón",
+      "pin": [
+        40,
+        60
+      ],
+      "phone": "70011223",
+      "slug": "cafe-aroma",
+      "art": "capuchino",
+      "week": {
+        "0": [
+          "08:00",
+          "21:00"
+        ],
+        "1": [
+          "07:30",
+          "21:00"
+        ],
+        "2": [
+          "07:30",
+          "21:00"
+        ],
+        "3": [
+          "07:30",
+          "21:00"
+        ],
+        "4": [
+          "07:30",
+          "21:00"
+        ],
+        "5": [
+          "07:30",
+          "21:00"
+        ],
+        "6": [
+          "08:00",
+          "21:00"
+        ]
+      },
+      "exc": {}
+    },
+    {
+      "id": "pn",
+      "name": "Pizzería Napoli",
+      "rubro": "Comida rápida",
+      "km": 2,
+      "addr": "Av. Pando 1120",
+      "zona": "Cala Cala",
+      "ref": "Esquina con calle Beni",
+      "pin": [
+        60,
+        30
+      ],
+      "phone": "70055667",
+      "slug": "napoli",
+      "art": "pizza",
+      "week": {
+        "0": [
+          "12:00",
+          "23:00"
+        ],
+        "1": null,
+        "2": [
+          "12:00",
+          "23:00"
+        ],
+        "3": [
+          "12:00",
+          "23:00"
+        ],
+        "4": [
+          "12:00",
+          "23:00"
+        ],
+        "5": [
+          "12:00",
+          "23:00"
+        ],
+        "6": [
+          "12:00",
+          "23:00"
+        ]
+      },
+      "exc": {}
+    },
+    {
+      "id": "bda",
+      "name": "Brownies Doña Ana",
+      "rubro": "Repostería",
+      "km": 3,
+      "addr": "Calle Jordán 880",
+      "zona": "Centro",
+      "ref": "Casa de dos pisos, timbre 2",
+      "pin": [
+        30,
+        52
+      ],
+      "phone": "70033445",
+      "slug": "dona-ana",
+      "art": "brownie",
+      "week": {
+        "0": null,
+        "1": [
+          "09:00",
+          "19:00"
+        ],
+        "2": [
+          "09:00",
+          "19:00"
+        ],
+        "3": [
+          "09:00",
+          "19:00"
+        ],
+        "4": [
+          "09:00",
+          "19:00"
+        ],
+        "5": [
+          "09:00",
+          "19:00"
+        ],
+        "6": [
+          "09:00",
+          "14:00"
+        ]
+      },
+      "exc": {}
+    },
+    {
+      "id": "hfr",
+      "name": "Heladería Frío Rico",
+      "rubro": "Heladería",
+      "km": 1.6,
+      "addr": "Av. Pando 620",
+      "zona": "Cala Cala",
+      "ref": "Frente al parque Lincoln",
+      "pin": [
+        56,
+        36
+      ],
+      "phone": "70066778",
+      "slug": "frio-rico",
+      "art": "icecream",
+      "week": {
+        "0": [
+          "10:00",
+          "21:00"
+        ],
+        "1": [
+          "10:00",
+          "21:00"
+        ],
+        "2": [
+          "10:00",
+          "21:00"
+        ],
+        "3": [
+          "10:00",
+          "21:00"
+        ],
+        "4": [
+          "10:00",
+          "21:00"
+        ],
+        "5": [
+          "10:00",
+          "22:00"
+        ],
+        "6": [
+          "10:00",
+          "22:00"
+        ]
+      },
+      "exc": {}
+    },
+    {
+      "id": "bt",
+      "name": "Burger Town",
+      "rubro": "Comida rápida",
+      "km": 1.9,
+      "addr": "Calle Ecuador 455",
+      "zona": "Centro",
+      "ref": "Al lado del cine Center",
+      "pin": [
+        44,
+        40
+      ],
+      "phone": "70088990",
+      "slug": "burger-town",
+      "art": "burger",
+      "week": {
+        "0": [
+          "12:00",
+          "23:00"
+        ],
+        "1": [
+          "12:00",
+          "23:00"
+        ],
+        "2": [
+          "12:00",
+          "23:00"
+        ],
+        "3": [
+          "12:00",
+          "23:00"
+        ],
+        "4": [
+          "12:00",
+          "23:00"
+        ],
+        "5": [
+          "12:00",
+          "23:30"
+        ],
+        "6": [
+          "12:00",
+          "23:30"
+        ]
+      },
+      "exc": {}
+    },
+    {
+      "id": "tml",
+      "name": "Tortas Mamá Lucía",
+      "rubro": "Repostería",
+      "km": 2.5,
+      "addr": "Av. Blanco Galindo km 2",
+      "zona": "Vinto",
+      "ref": "Al frente del surtidor",
+      "pin": [
+        70,
+        64
+      ],
+      "phone": "70077889",
+      "slug": "mama-lucia",
+      "art": "bday",
+      "week": {
+        "0": null,
+        "1": [
+          "09:00",
+          "18:00"
+        ],
+        "2": [
+          "09:00",
+          "18:00"
+        ],
+        "3": [
+          "09:00",
+          "18:00"
+        ],
+        "4": [
+          "09:00",
+          "18:00"
+        ],
+        "5": [
+          "09:00",
+          "18:00"
+        ],
+        "6": [
+          "09:00",
+          "18:00"
+        ]
+      },
+      "exc": {}
+    }
+  ],
+  "products": [
+    {
+      "id": "p1",
+      "biz": "dh",
+      "cat": "Tortas",
+      "name": "Torta de chocolate",
+      "desc": "Bizcocho de chocolate con relleno de dulce de leche y cobertura de ganache.",
+      "sizes": [
+        [
+          "Mediana (12 porciones)",
+          80
+        ],
+        [
+          "Grande (20 porciones)",
+          120
+        ]
+      ],
+      "listo": true,
+      "encargo": true,
+      "antic": 2,
+      "daily": 4,
+      "alg": [
+        "Gluten",
+        "Lactosa",
+        "Huevo"
+      ],
+      "art": "choco",
+      "rec": true
+    },
+    {
+      "id": "p2",
+      "biz": "dh",
+      "cat": "Tortas",
+      "name": "Torta tres leches",
+      "desc": "Bizcocho esponjoso bañado en tres leches, con merengue.",
+      "sizes": [
+        [
+          "Mediana (12 porciones)",
+          95
+        ],
+        [
+          "Grande (20 porciones)",
+          140
+        ]
+      ],
+      "antic": 2,
+      "daily": 3,
+      "alg": [
+        "Lactosa",
+        "Huevo"
+      ],
+      "art": "tresleches",
+      "rec": true
+    },
+    {
+      "id": "p3",
+      "biz": "dh",
+      "cat": "Tortas",
+      "name": "Selva negra",
+      "desc": "Bizcocho de chocolate, crema chantilly y cerezas.",
+      "sizes": [
+        [
+          "Mediana (12 porciones)",
+          110
+        ],
+        [
+          "Grande (20 porciones)",
+          160
+        ]
+      ],
+      "antic": 3,
+      "daily": 2,
+      "alg": [
+        "Gluten",
+        "Lactosa",
+        "Huevo"
+      ],
+      "art": "selva"
+    },
+    {
+      "id": "p4",
+      "biz": "dh",
+      "cat": "Postres",
+      "name": "Brownie clásico",
+      "desc": "Brownie húmedo de chocolate semiamargo con nueces.",
+      "sizes": [
+        [
+          "Unidad",
+          12
+        ]
+      ],
+      "antic": 0,
+      "daily": 30,
+      "alg": [
+        "Gluten",
+        "Huevo",
+        "Maní"
+      ],
+      "art": "brownie",
+      "rec": true
+    },
+    {
+      "id": "p5",
+      "biz": "dh",
+      "cat": "Postres",
+      "name": "Cheesecake de frutilla",
+      "desc": "Porción de cheesecake horneado con salsa de frutilla.",
+      "sizes": [
+        [
+          "Porción",
+          18
+        ]
+      ],
+      "antic": 0,
+      "daily": 12,
+      "alg": [
+        "Gluten",
+        "Lactosa",
+        "Huevo"
+      ],
+      "art": "cheesecake"
+    },
+    {
+      "id": "p6",
+      "biz": "dh",
+      "cat": "Postres",
+      "name": "Alfajor de maicena",
+      "desc": "Relleno de dulce de leche y coco rallado.",
+      "sizes": [
+        [
+          "Unidad",
+          5
+        ],
+        [
+          "Caja de 6",
+          28
+        ]
+      ],
+      "antic": 0,
+      "daily": 40,
+      "alg": [
+        "Gluten",
+        "Lactosa"
+      ],
+      "art": "alfajor"
+    },
+    {
+      "id": "p7",
+      "biz": "dh",
+      "cat": "Bebidas",
+      "name": "Chocolate caliente",
+      "desc": "Chocolate de taza con leche entera.",
+      "sizes": [
+        [
+          "Vaso de 300 ml",
+          14
+        ]
+      ],
+      "antic": 0,
+      "daily": 25,
+      "alg": [
+        "Lactosa"
+      ],
+      "art": "cocoa"
+    },
+    {
+      "id": "p8",
+      "biz": "dh",
+      "cat": "Bebidas",
+      "name": "Jugo de frutilla",
+      "desc": "Frutilla natural licuada con leche o agua.",
+      "sizes": [
+        [
+          "Vaso de 400 ml",
+          12
+        ]
+      ],
+      "antic": 0,
+      "daily": 20,
+      "alg": [],
+      "art": "juice"
+    },
+    {
+      "id": "p9",
+      "biz": "dh",
+      "cat": "Salados",
+      "name": "Empanada de queso",
+      "desc": "Empanada horneada rellena de queso criollo.",
+      "sizes": [
+        [
+          "Unidad",
+          7
+        ]
+      ],
+      "antic": 0,
+      "daily": 36,
+      "alg": [
+        "Gluten",
+        "Lactosa"
+      ],
+      "art": "empanada"
+    },
+    {
+      "id": "p10",
+      "biz": "dh",
+      "cat": "Salados",
+      "name": "Sándwich de pollo",
+      "desc": "Pan de molde, pollo desmenuzado, lechuga y tomate.",
+      "sizes": [
+        [
+          "Unidad",
+          18
+        ]
+      ],
+      "antic": 0,
+      "daily": 10,
+      "alg": [
+        "Gluten",
+        "Huevo"
+      ],
+      "art": "sandwich"
+    },
+    {
+      "id": "p11",
+      "biz": "ca",
+      "cat": "Tortas",
+      "name": "Torta tres leches",
+      "desc": "La receta de la casa, con canela.",
+      "sizes": [
+        [
+          "Mediana (12 porciones)",
+          95
+        ]
+      ],
+      "antic": 2,
+      "daily": 2,
+      "alg": [
+        "Lactosa",
+        "Huevo"
+      ],
+      "art": "tresleches",
+      "rec": true
+    },
+    {
+      "id": "p12",
+      "biz": "ca",
+      "cat": "Postres",
+      "name": "Cheesecake",
+      "desc": "Cheesecake de maracuyá.",
+      "sizes": [
+        [
+          "Porción",
+          18
+        ]
+      ],
+      "antic": 0,
+      "daily": 10,
+      "alg": [
+        "Gluten",
+        "Lactosa",
+        "Huevo"
+      ],
+      "art": "cheesecake"
+    },
+    {
+      "id": "p13",
+      "biz": "ca",
+      "cat": "Bebidas",
+      "name": "Capuchino",
+      "desc": "Espresso con leche espumada.",
+      "sizes": [
+        [
+          "Taza de 250 ml",
+          15
+        ]
+      ],
+      "antic": 0,
+      "daily": 60,
+      "alg": [
+        "Lactosa"
+      ],
+      "art": "capuchino"
+    },
+    {
+      "id": "p14",
+      "biz": "ca",
+      "cat": "Bebidas",
+      "name": "Café americano",
+      "desc": "Café de Caranavi.",
+      "sizes": [
+        [
+          "Taza de 250 ml",
+          10
+        ]
+      ],
+      "antic": 0,
+      "daily": 60,
+      "alg": [],
+      "art": "coffee"
+    },
+    {
+      "id": "p15",
+      "biz": "pn",
+      "cat": "Salados",
+      "name": "Pizza familiar",
+      "desc": "Mozzarella, salsa de tomate y pepperoni. 8 porciones.",
+      "sizes": [
+        [
+          "Familiar (8 porciones)",
+          85
+        ],
+        [
+          "Mediana (6 porciones)",
+          60
+        ]
+      ],
+      "antic": 0,
+      "daily": 20,
+      "alg": [
+        "Gluten",
+        "Lactosa"
+      ],
+      "art": "pizza",
+      "rec": true
+    },
+    {
+      "id": "p16",
+      "biz": "bda",
+      "cat": "Postres",
+      "name": "Brownie clásico",
+      "desc": "El brownie de siempre.",
+      "sizes": [
+        [
+          "Unidad",
+          12
+        ]
+      ],
+      "antic": 1,
+      "daily": 24,
+      "alg": [
+        "Gluten",
+        "Huevo"
+      ],
+      "art": "brownie",
+      "rec": true
+    },
+    {
+      "id": "p17",
+      "biz": "bda",
+      "cat": "Postres",
+      "name": "Caja de 6 brownies",
+      "desc": "Seis brownies surtidos para regalar.",
+      "sizes": [
+        [
+          "Caja",
+          68
+        ]
+      ],
+      "antic": 1,
+      "daily": 6,
+      "alg": [
+        "Gluten",
+        "Huevo",
+        "Maní"
+      ],
+      "art": "brownie"
+    },
+    {
+      "id": "p18",
+      "biz": "tml",
+      "cat": "Tortas",
+      "name": "Torta de cumpleaños personalizada",
+      "desc": "Con el nombre y los colores que elijas.",
+      "sizes": [
+        [
+          "Mediana (15 porciones)",
+          140
+        ],
+        [
+          "Grande (25 porciones)",
+          200
+        ]
+      ],
+      "antic": 3,
+      "daily": 2,
+      "alg": [
+        "Gluten",
+        "Lactosa",
+        "Huevo"
+      ],
+      "art": "bday",
+      "rec": true
+    },
+    {
+      "id": "p19",
+      "biz": "hfr",
+      "cat": "Helados",
+      "name": "Helado de dos bolas",
+      "desc": "Elige dos sabores: chocolate, frutilla, vainilla o canela.",
+      "sizes": [
+        [
+          "Cono",
+          14
+        ],
+        [
+          "Vaso",
+          15
+        ]
+      ],
+      "antic": 0,
+      "daily": 60,
+      "alg": [
+        "Lactosa"
+      ],
+      "art": "icecream",
+      "rec": true
+    },
+    {
+      "id": "p20",
+      "biz": "hfr",
+      "cat": "Helados",
+      "name": "Balde de helado 1 litro",
+      "desc": "Para compartir. Un sabor por balde.",
+      "sizes": [
+        [
+          "1 litro",
+          45
+        ]
+      ],
+      "antic": 0,
+      "daily": 12,
+      "alg": [
+        "Lactosa"
+      ],
+      "art": "icecream"
+    },
+    {
+      "id": "p21",
+      "biz": "bt",
+      "cat": "Hamburguesas",
+      "name": "Hamburguesa clásica",
+      "desc": "Carne a la parrilla, queso, lechuga, tomate y salsa de la casa.",
+      "sizes": [
+        [
+          "Simple",
+          25
+        ],
+        [
+          "Doble",
+          35
+        ]
+      ],
+      "antic": 0,
+      "daily": 40,
+      "alg": [
+        "Gluten",
+        "Lactosa",
+        "Sésamo",
+        "Mostaza"
+      ],
+      "art": "burger",
+      "rec": true
+    },
+    {
+      "id": "p22",
+      "biz": "bt",
+      "cat": "Salados",
+      "name": "Papas fritas",
+      "desc": "Papas crocantes con sal de mar.",
+      "sizes": [
+        [
+          "Porción",
+          12
+        ]
+      ],
+      "antic": 0,
+      "daily": 50,
+      "alg": [],
+      "art": "fries"
+    }
+  ],
+  "orders": [
+    {
+      "id": 1043,
+      "biz": "ca",
+      "client": "Mayra Jaldin",
+      "items": [
+        {
+          "pid": "p11",
+          "size": "Mediana (12 porciones)",
+          "qty": 1,
+          "price": 95,
+          "note": ""
+        }
+      ],
+      "date": "2026-12-07",
+      "time": "10:00",
+      "mode": "local",
+      "status": "pendiente",
+      "sent": "Hoy, 11:20",
+      "unread": false,
+      "dayOffset": 4
+    },
+    {
+      "id": 1042,
+      "biz": "dh",
+      "client": "Mayra Jaldin",
+      "items": [
+        {
+          "pid": "p1",
+          "size": "Mediana (12 porciones)",
+          "qty": 1,
+          "price": 80,
+          "note": "Feliz cumple, Ana"
+        },
+        {
+          "pid": "p4",
+          "size": "Unidad",
+          "qty": 1,
+          "price": 12,
+          "note": ""
+        }
+      ],
+      "date": "2026-12-05",
+      "time": "16:30",
+      "mode": "local",
+      "status": "pendiente",
+      "sent": "Hoy, 10:10",
+      "unread": true,
+      "dayOffset": 2
+    },
+    {
+      "id": 1038,
+      "biz": "bda",
+      "client": "Mayra Jaldin",
+      "items": [
+        {
+          "pid": "p16",
+          "size": "Unidad",
+          "qty": 6,
+          "price": 12,
+          "note": ""
+        }
+      ],
+      "date": "2026-12-04",
+      "time": "15:00",
+      "mode": "local",
+      "status": "aceptado",
+      "sent": "Ayer, 18:10",
+      "accepted": "Ayer, 19:02",
+      "unread": false,
+      "chat": [
+        {
+          "f": "v",
+          "t": "¡Hola Mayra! Acepté tu pedido. ¿Cómo prefieres pagar: QR, transferencia o al recoger?",
+          "h": "19:03"
+        },
+        {
+          "f": "c",
+          "t": "Por QR, por favor. ¿Me lo pasas?",
+          "h": "19:10"
+        },
+        {
+          "f": "v",
+          "t": "Claro, te lo envío por aquí. ¡Nos vemos mañana!",
+          "h": "19:12"
+        }
+      ],
+      "dayOffset": 1
+    },
+    {
+      "id": 1031,
+      "biz": "pn",
+      "client": "Mayra Jaldin",
+      "items": [
+        {
+          "pid": "p15",
+          "size": "Familiar (8 porciones)",
+          "qty": 1,
+          "price": 85,
+          "note": ""
+        }
+      ],
+      "date": "2026-12-01",
+      "time": "20:00",
+      "mode": "local",
+      "status": "rechazado",
+      "reason": "No puedo atender ese día",
+      "msg": "Ese día cerramos temprano por inventario. ¡Disculpa!",
+      "sent": "Hace 3 días",
+      "unread": false,
+      "dayOffset": -2
+    },
+    {
+      "id": 1045,
+      "biz": "dh",
+      "client": "Jorge Rojas",
+      "items": [
+        {
+          "pid": "p3",
+          "size": "Grande (20 porciones)",
+          "qty": 1,
+          "price": 160,
+          "note": ""
+        }
+      ],
+      "date": "2026-12-08",
+      "time": "11:00",
+      "mode": "local",
+      "status": "pendiente",
+      "sent": "Hoy, 09:45",
+      "unread": true,
+      "dayOffset": 5
+    },
+    {
+      "id": 1046,
+      "biz": "dh",
+      "client": "Luis Mendoza",
+      "items": [
+        {
+          "pid": "p2",
+          "size": "Mediana (12 porciones)",
+          "qty": 1,
+          "price": 95,
+          "note": ""
+        },
+        {
+          "pid": "p6",
+          "size": "Caja de 6",
+          "qty": 1,
+          "price": 28,
+          "note": ""
+        }
+      ],
+      "date": "2026-12-05",
+      "time": "16:30",
+      "mode": "local",
+      "status": "aceptado",
+      "sent": "Ayer, 15:30",
+      "accepted": "Ayer, 16:00",
+      "unread": false,
+      "chat": [],
+      "dayOffset": 2
+    },
+    {
+      "id": 1039,
+      "biz": "dh",
+      "client": "Carla Paz",
+      "items": [
+        {
+          "pid": "p4",
+          "size": "Unidad",
+          "qty": 12,
+          "price": 12,
+          "note": ""
+        }
+      ],
+      "date": "2026-12-05",
+      "time": "14:00",
+      "mode": "local",
+      "status": "aceptado",
+      "sent": "Ayer, 12:00",
+      "accepted": "Ayer, 12:30",
+      "unread": false,
+      "chat": [],
+      "dayOffset": 2
+    },
+    {
+      "id": 1040,
+      "biz": "dh",
+      "client": "Gabriel Ríos",
+      "items": [
+        {
+          "pid": "p1",
+          "size": "Grande (20 porciones)",
+          "qty": 1,
+          "price": 120,
+          "note": ""
+        }
+      ],
+      "date": "2026-12-06",
+      "time": "17:00",
+      "mode": "local",
+      "status": "aceptado",
+      "sent": "Ayer, 10:00",
+      "accepted": "Ayer, 10:20",
+      "unread": false,
+      "chat": [],
+      "dayOffset": 3
+    },
+    {
+      "id": 1041,
+      "biz": "dh",
+      "client": "Rocío Fernández",
+      "items": [
+        {
+          "pid": "p2",
+          "size": "Grande (20 porciones)",
+          "qty": 1,
+          "price": 140,
+          "note": ""
+        }
+      ],
+      "date": "2026-12-05",
+      "time": "18:00",
+      "mode": "local",
+      "status": "aceptado",
+      "sent": "Ayer, 09:00",
+      "accepted": "Ayer, 09:15",
+      "unread": false,
+      "chat": [],
+      "dayOffset": 2
+    },
+    {
+      "id": 1047,
+      "biz": "dh",
+      "client": "Daniela Soto",
+      "items": [
+        {
+          "pid": "p9",
+          "size": "Unidad",
+          "qty": 10,
+          "price": 7,
+          "note": ""
+        }
+      ],
+      "date": "2026-12-03",
+      "time": "17:30",
+      "mode": "local",
+      "status": "aceptado",
+      "sent": "Hoy, 08:00",
+      "accepted": "Hoy, 08:10",
+      "unread": false,
+      "chat": [],
+      "dayOffset": 0
+    },
+    {
+      "id": 1044,
+      "biz": "ca",
+      "client": "Mayra Jaldin",
+      "items": [
+        {
+          "pid": "p13",
+          "size": "Taza de 250 ml",
+          "qty": 2,
+          "price": 15,
+          "note": ""
+        },
+        {
+          "pid": "p12",
+          "size": "Porción",
+          "qty": 2,
+          "price": 18,
+          "note": ""
+        }
+      ],
+      "date": "2026-12-03",
+      "time": "19:00",
+      "mode": "local",
+      "status": "listo",
+      "sent": "Hoy, 16:40",
+      "accepted": "Hoy, 16:52",
+      "ready": "Hoy, 17:20",
+      "unread": false,
+      "dayOffset": 0
+    },
+    {
+      "id": 1036,
+      "biz": "tml",
+      "client": "Mayra Jaldin",
+      "items": [
+        {
+          "pid": "p18",
+          "size": "Mediana (15 porciones)",
+          "qty": 1,
+          "price": 140,
+          "note": "Feliz día, mamá"
+        }
+      ],
+      "date": "2026-12-06",
+      "time": "11:00",
+      "mode": "local",
+      "status": "vencido",
+      "sent": "Hace 2 días",
+      "unread": false,
+      "dayOffset": 3
+    },
+    {
+      "id": 1030,
+      "biz": "ca",
+      "client": "Mayra Jaldin",
+      "items": [
+        {
+          "pid": "p11",
+          "size": "Mediana (12 porciones)",
+          "qty": 1,
+          "price": 95,
+          "note": ""
+        }
+      ],
+      "date": "2026-11-27",
+      "time": "17:00",
+      "mode": "local",
+      "status": "entregado",
+      "sent": "Hace 8 días",
+      "accepted": "Hace 8 días",
+      "unread": false,
+      "dayOffset": -6
+    },
+    {
+      "id": 1037,
+      "biz": "dh",
+      "client": "Carla Paz",
+      "items": [
+        {
+          "pid": "p1",
+          "size": "Grande (20 porciones)",
+          "qty": 1,
+          "price": 120,
+          "note": ""
+        }
+      ],
+      "date": "2026-12-02",
+      "time": "16:00",
+      "mode": "local",
+      "status": "entregado",
+      "sent": "Hace 4 días",
+      "accepted": "Hace 4 días",
+      "unread": false,
+      "dayOffset": -1
+    },
+    {
+      "id": 1034,
+      "biz": "dh",
+      "client": "Gabriel Ríos",
+      "items": [
+        {
+          "pid": "p4",
+          "size": "Unidad",
+          "qty": 6,
+          "price": 12,
+          "note": ""
+        }
+      ],
+      "date": "2026-12-01",
+      "time": "11:00",
+      "mode": "local",
+      "status": "entregado",
+      "sent": "Hace 3 días",
+      "accepted": "Hace 3 días",
+      "unread": false,
+      "dayOffset": -2
+    },
+    {
+      "id": 1035,
+      "biz": "dh",
+      "client": "Ana Vargas",
+      "items": [
+        {
+          "pid": "p5",
+          "size": "Porción",
+          "qty": 10,
+          "price": 18,
+          "note": ""
+        }
+      ],
+      "date": "2026-12-02",
+      "time": "12:00",
+      "mode": "local",
+      "status": "rechazado",
+      "reason": "Ya no tengo stock de ese producto",
+      "msg": "",
+      "sent": "Hace 3 días",
+      "unread": false,
+      "dayOffset": -1
+    }
+  ]
+}

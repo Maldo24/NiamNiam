@@ -1,0 +1,59 @@
+import express from 'express';
+import cors from 'cors';
+import mongoose from 'mongoose';
+import { CLIENT_ORIGIN, RUBROS, ZONAS, CATEGORIAS, ALERGENOS, MOTIVOS } from './config.js';
+import authRoutes from './routes/auth.js';
+import businessRoutes from './routes/businesses.js';
+import productRoutes from './routes/products.js';
+import orderRoutes from './routes/orders.js';
+
+export const app = express();
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || origin === CLIENT_ORIGIN || /^http:\/\/localhost:\d+$/.test(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error('Origen no permitido por CORS.'));
+    },
+  })
+);
+app.use(express.json({ limit: '1mb' }));
+
+app.get('/api/health', (_req, res) => {
+  res.json({
+    ok: true,
+    database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+    time: new Date().toISOString(),
+  });
+});
+
+app.get('/api/config', (_req, res) => {
+  res.json({
+    rubros: RUBROS,
+    zonas: ZONAS,
+    categorias: CATEGORIAS,
+    alergenos: ALERGENOS,
+    motivos: MOTIVOS,
+  });
+});
+
+app.use('/api/auth', authRoutes);
+app.use('/api/businesses', businessRoutes);
+app.use('/api/products', productRoutes);
+app.use('/api/orders', orderRoutes);
+
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'Ruta no encontrada.' });
+});
+
+app.use((err, _req, res, _next) => {
+  console.error(err);
+  const status = err.status || (err.name === 'ValidationError' ? 400 : 500);
+  const message =
+    status === 500
+      ? 'Ocurrió un error inesperado. Intenta de nuevo.'
+      : err.message;
+  res.status(status).json({ error: message });
+});

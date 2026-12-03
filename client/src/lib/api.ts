@@ -1,0 +1,59 @@
+const TOKEN_KEY = 'namnam.token';
+const API_BASE = import.meta.env.VITE_API_URL || '';
+
+export class ApiError extends Error {
+  status: any;
+  code: any;
+
+  constructor(message, status, code) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+  }
+}
+
+export const getToken = () => localStorage.getItem(TOKEN_KEY);
+export const setToken = (token) => {
+  if (token) localStorage.setItem(TOKEN_KEY, token);
+  else localStorage.removeItem(TOKEN_KEY);
+};
+
+export async function api(
+  path,
+  { method = 'GET', body, auth = true }: any = {}
+): Promise<any> {  const token = getToken();
+  const response = await fetch(`${API_BASE}/api${path}`, {
+    method,
+    headers: {
+      ...(body ? { 'Content-Type': 'application/json' } : {}),
+      ...(auth && token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+
+  const text = await response.text();
+  let data: any = {};
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = {};
+    }
+  }
+
+  if (!response.ok) {
+    throw new ApiError(
+      data.error || 'No pudimos completar la operación.',
+      response.status,
+      data.code
+    );
+  }
+  return data;
+}
+
+export const get = (path) => api(path);
+export const post = (path, body) => api(path, { method: 'POST', body });
+export const patch = (path, body) => api(path, { method: 'PATCH', body });
+export const put = (path, body) => api(path, { method: 'PUT', body });
+export const del = (path) => api(path, { method: 'DELETE' });
