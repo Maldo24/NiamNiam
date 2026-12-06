@@ -33,7 +33,7 @@ const orderSchema = new mongoose.Schema(
     number: { type: Number, required: true, unique: true, index: true },
     client: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     clientName: { type: String, required: true },
-    clientPhone: { type: String, required: true },
+    clientPhone: { type: String, default: '' },
     business: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Business',

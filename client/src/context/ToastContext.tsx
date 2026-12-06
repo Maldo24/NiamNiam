@@ -19,8 +19,12 @@ export function ToastProvider({ children }) {
     (message, options: any = {}) => {
       const id = nextId;
       nextId += 1;
-      setItems((list) => [...list, { id, message, action: options.action }]);
-      const timeout = options.timeout ?? (options.action ? 5000 : 3000);
+      setItems((list) => [
+        ...list,
+        { id, message, action: options.action, kind: options.kind || 'ok' },
+      ]);
+      const timeout =
+        options.timeout ?? (options.action || options.kind === 'error' ? 5000 : 3000);
       const timer = setTimeout(() => dismiss(id), timeout);
       timers.current.set(id, timer);
     },
@@ -42,8 +46,12 @@ export function ToastViewport() {
   return (
     <div className="toasts" aria-live="polite">
       {items.map((item) => (
-        <div className="toast" key={item.id}>
-          <Icon name="check" />
+        <div
+          className={`toast ${item.kind === 'error' ? 'toast-err' : ''}`}
+          key={item.id}
+          role={item.kind === 'error' ? 'alert' : 'status'}
+        >
+          <Icon name={item.kind === 'error' ? 'alert' : 'check'} />
           <span className="grow">{item.message}</span>
           {item.action ? (
             <button
@@ -56,6 +64,14 @@ export function ToastViewport() {
               {item.action.label}
             </button>
           ) : null}
+          <button
+            type="button"
+            className="toast-x"
+            onClick={() => dismiss(item.id)}
+            aria-label="Cerrar aviso"
+          >
+            <Icon name="x" />
+          </button>
         </div>
       ))}
     </div>

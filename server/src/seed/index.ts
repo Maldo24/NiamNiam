@@ -19,6 +19,12 @@ const CLIENT_EMAIL = 'mayra@correo.com';
 const SELLER_EMAIL = 'vendedor@namnam.com';
 const DEMO_PASSWORD = 'namnam123';
 
+// Los datos demo no llevan teléfonos inventados: un número con formato válido
+// puede ser de una persona real y los botones de WhatsApp le escribirían.
+// Si quieres probar WhatsApp, define SEED_WHATSAPP con un número tuyo
+// (8 dígitos, ej. 7xxxxxxx); se usa para todos los negocios y clientes demo.
+const SEED_PHONE = String(process.env.SEED_WHATSAPP || '').replace(/\D/g, '');
+
 function parseWhen(text) {
   if (!text) return null;
   const trimmed = String(text).trim();
@@ -62,7 +68,7 @@ async function seed() {
     email: CLIENT_EMAIL,
     passwordHash: User.hashPassword(DEMO_PASSWORD),
     role: 'client',
-    phone: '70012345',
+    phone: SEED_PHONE,
     allergies: ['Maní'],
     addresses: [
       {
@@ -87,7 +93,7 @@ async function seed() {
     email: SELLER_EMAIL,
     passwordHash: User.hashPassword(DEMO_PASSWORD),
     role: 'seller',
-    phone: '70098765',
+    phone: SEED_PHONE,
   });
 
   const businessByKey = new Map();
@@ -96,7 +102,7 @@ async function seed() {
       name: source.name,
       slug: source.slug || (await uniqueSlug(Business, source.name)),
       rubro: source.rubro,
-      phone: source.phone,
+      phone: SEED_PHONE,
       email: `hola+${source.slug}@namnam.com`,
       distanceKm: source.km,
       address: source.addr,
@@ -150,17 +156,6 @@ async function seed() {
     productByKey.set(source.id, product);
   }
 
-  const clientPhones = {
-    'Mayra Jaldin': '70012345',
-    'Jorge Rojas': '71234567',
-    'Luis Mendoza': '76543210',
-    'Carla Paz': '70456789',
-    'Gabriel Ríos': '72345678',
-    'Rocío Fernández': '79876543',
-    'Daniela Soto': '73456789',
-    'Ana Vargas': '74567890',
-  };
-
   const orderDocs = raw.orders
     .slice()
     .sort((a, b) => a.id - b.id)
@@ -194,7 +189,7 @@ async function seed() {
         number: source.id,
         client: source.client === 'Mayra Jaldin' ? client._id : null,
         clientName: source.client,
-        clientPhone: clientPhones[source.client] || '70000000',
+        clientPhone: SEED_PHONE,
         business: business._id,
         items: source.items.map((item) => {
           const product = productByKey.get(item.pid);

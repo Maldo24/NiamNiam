@@ -91,6 +91,33 @@ export function Stepper({ value, onChange, min = 1, max = 20, label = 'Cantidad'
   );
 }
 
+/**
+ * Botón de WhatsApp. Si no hay número registrado no inventa uno: se muestra
+ * desactivado y explica por qué.
+ */
+export function WaButton({ phone, href, className = 'btn btn-s', missing, children }: any) {
+  const digits = String(phone || '').replace(/\D/g, '');
+  if (digits.length < 8) {
+    return (
+      <div className="stack" style={{ gap: 4 }}>
+        <button type="button" className={className} disabled>
+          <Icon name="wa" />
+          {children}
+        </button>
+        <p className="hint" style={{ justifyContent: 'center' }}>
+          {missing || 'No hay un número de WhatsApp registrado.'}
+        </p>
+      </div>
+    );
+  }
+  return (
+    <a className={className} href={href} target="_blank" rel="noopener noreferrer">
+      <Icon name="wa" />
+      {children}
+    </a>
+  );
+}
+
 export function ErrorBanner({ error }: any) {
   if (!error) return null;
   return (

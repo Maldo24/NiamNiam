@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Header } from '../components/Chrome';
 import { Icon } from '../components/Icon';
-import { Alert, Empty, Sheet, StatusTag } from '../components/UI';
+import { Alert, Empty, Sheet, StatusTag, WaButton } from '../components/UI';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { api } from '../lib/api';
@@ -250,7 +250,7 @@ export function OrderDetail() {
       setConfirmCancel(false);
       toast(`Cancelaste el pedido N.° ${result.order.number}`);
     } catch (err: any) {
-      toast(err.message || 'No pudimos cancelar el pedido.');
+      toast(err.message || 'No pudimos cancelar el pedido.', { kind: 'error' });
     } finally {
       setCancelling(false);
     }
@@ -275,15 +275,14 @@ export function OrderDetail() {
     }
     if (order.status === 'aceptado' || order.status === 'listo') {
       return (
-        <a
+        <WaButton
           className="btn btn-p"
+          phone={business.phone}
           href={wa}
-          target="_blank"
-          rel="noopener noreferrer"
+          missing={`${business.name} todavía no registró su WhatsApp.`}
         >
-          <Icon name="wa" />
           Escribir al negocio por WhatsApp
-        </a>
+        </WaButton>
       );
     }
     if (order.status === 'rechazado' || order.status === 'vencido') {

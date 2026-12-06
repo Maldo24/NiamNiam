@@ -55,7 +55,7 @@ export function SellerCatalog() {
       reload();
       toast(`Eliminaste ${selected.name}`);
     } catch (err: any) {
-      toast(err.message || 'No pudimos eliminar el producto.');
+      toast(err.message || 'No pudimos eliminar el producto.', { kind: 'error' });
     } finally {
       setDeleting(false);
     }

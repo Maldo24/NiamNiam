@@ -3,10 +3,14 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { Alert, ErrorBanner, Field } from '../components/UI';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { DEMO } from '../lib/constants';
 
 export function Login() {
   const { user, login } = useAuth();
+  const { toast } = useToast();
+  const greet = (nextUser: any) =>
+    toast(`Hola, ${String(nextUser?.name || '').split(' ')[0]}. Ingresaste a tu cuenta.`);
   const navigate = useNavigate();
   const location = useLocation();
   const [email, setEmail] = useState('mayra@correo.com');
@@ -33,6 +37,7 @@ export function Login() {
     setLoading(true);
     try {
       const nextUser = await login(email.trim(), password);
+      greet(nextUser);
       const from = (location.state as any)?.from;
       navigate(from || (nextUser.role === 'seller' ? '/vendedor' : '/'), {
         replace: true,
@@ -51,6 +56,7 @@ export function Login() {
     setLoading(true);
     try {
       const nextUser = await login(DEMO[role].email, DEMO[role].password);
+      greet(nextUser);
       navigate(nextUser.role === 'seller' ? '/vendedor' : '/', {
         replace: true,
       });

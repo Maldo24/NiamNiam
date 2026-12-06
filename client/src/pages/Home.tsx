@@ -25,11 +25,11 @@ export function Home() {
         <CartButton />
       </header>
       <div className="content">
-        <Link className="picker" to="/buscar" style={{ borderRadius: 24 }}>
+        {/* Mismo aspecto y posición que el buscador: al tocarlo, la pantalla
+            de búsqueda aparece con el campo en el mismo lugar. */}
+        <Link className="search-box" to="/buscar" aria-label="Buscar postres o negocios">
           <Icon name="search" />
-          <span className="ph" style={{ flex: 1 }}>
-            Busca postres o negocios
-          </span>
+          <span className="ph">Busca postres o negocios</span>
         </Link>
         <div className="chips scroll" role="radiogroup" aria-label="Rubro">
           {['Todos', ...RUBROS.filter((item) => item !== 'Otro')].map((item) => (

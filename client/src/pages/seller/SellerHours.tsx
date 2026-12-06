@@ -140,7 +140,7 @@ export function SellerHours() {
   const saveException = () => {
     if (!draft.iso) return;
     if (draft.open && toMin(draft.hours[0]) >= toMin(draft.hours[1])) {
-      toast('La hora de cierre debe ser después de la de apertura.');
+      toast('La hora de cierre debe ser después de la de apertura.', { kind: 'error' });
       return;
     }
     const next = exceptions.filter(
@@ -210,7 +210,7 @@ export function SellerHours() {
     });
     setErrors(next);
     if (Object.keys(next).length) {
-      toast('Revisa los horarios marcados.');
+      toast('Revisa los horarios marcados.', { kind: 'error' });
       return;
     }
     setSaving(true);
@@ -222,7 +222,7 @@ export function SellerHours() {
       reload();
       toast('Guardaste tu horario de atención.');
     } catch (err: any) {
-      toast(err.message || 'No pudimos guardar el horario.');
+      toast(err.message || 'No pudimos guardar el horario.', { kind: 'error' });
     } finally {
       setSaving(false);
     }

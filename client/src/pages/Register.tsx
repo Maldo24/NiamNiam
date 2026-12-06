@@ -4,6 +4,7 @@ import { Header } from '../components/Chrome';
 import { Icon } from '../components/Icon';
 import { ErrorBanner, Field } from '../components/UI';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { RUBROS } from '../lib/constants';
 
 function passwordStrength(value: string) {
@@ -32,6 +33,7 @@ function PasswordMeter({ value }: { value: string }) {
 
 export function Register() {
   const { user, register } = useAuth();
+  const { toast } = useToast();
   const navigate = useNavigate();
   const [step, setStep] = useState<'role' | 'form'>('role');
   const [role, setRole] = useState<'client' | 'seller'>('client');
@@ -85,6 +87,11 @@ export function Register() {
         payload.businessPhone = form.phone;
       }
       const nextUser = await register(payload);
+      toast(
+        nextUser.role === 'seller'
+          ? '¡Listo! Creaste tu cuenta. Ahora agrega tus productos.'
+          : '¡Listo! Creaste tu cuenta.'
+      );
       navigate(nextUser.role === 'seller' ? '/vendedor' : '/', {
         replace: true,
       });
@@ -195,7 +202,7 @@ export function Register() {
                 inputMode="numeric"
                 maxLength={8}
                 value={form.phone}
-                placeholder="Ej. 70098765"
+                placeholder="8 dígitos, empieza con 6 o 7"
                 onChange={(event) =>
                   set('phone', event.target.value.replace(/\D/g, '').slice(0, 8))
                 }
@@ -234,7 +241,7 @@ export function Register() {
                 inputMode="numeric"
                 maxLength={8}
                 value={form.phone}
-                placeholder="Ej. 70012345"
+                placeholder="8 dígitos, empieza con 6 o 7"
                 onChange={(event) =>
                   set('phone', event.target.value.replace(/\D/g, '').slice(0, 8))
                 }

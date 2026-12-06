@@ -95,12 +95,13 @@ export function Profile() {
       );
     } catch (err: any) {
       setAllergyState('error');
-      toast(err.message || 'No pudimos guardar tus alergias.');
+      toast(err.message || 'No pudimos guardar tus alergias.', { kind: 'error' });
     }
   };
 
   const signOut = () => {
     logout();
+    toast('Cerraste sesión.');
     navigate('/login', { replace: true });
   };
 

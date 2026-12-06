@@ -94,7 +94,7 @@ export function SellerProfile() {
       setSheet(null);
       toast('Cambiaste la foto de tu negocio.');
     } catch (err: any) {
-      toast(err.message || 'No pudimos cambiar la foto.');
+      toast(err.message || 'No pudimos cambiar la foto.', { kind: 'error' });
     }
   };
 
@@ -110,6 +110,7 @@ export function SellerProfile() {
 
   const signOut = () => {
     logout();
+    toast('Cerraste sesión.');
     navigate('/login', { replace: true });
   };
 

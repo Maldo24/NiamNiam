@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Header } from '../../components/Chrome';
 import { Icon } from '../../components/Icon';
-import { Alert, Empty, Sheet, StatusTag } from '../../components/UI';
+import { Alert, Empty, Sheet, StatusTag, WaButton } from '../../components/UI';
 import { useToast } from '../../context/ToastContext';
 import { api } from '../../lib/api';
 import { MOTIVOS } from '../../lib/constants';
@@ -93,7 +93,7 @@ export function SellerOrderDetail() {
       }
       return true;
     } catch (err: any) {
-      toast(err.message || 'No pudimos actualizar el pedido.');
+      toast(err.message || 'No pudimos actualizar el pedido.', { kind: 'error' });
       return false;
     } finally {
       setBusy(false);
@@ -302,15 +302,13 @@ export function SellerOrderDetail() {
             <Icon name="check" />
             {busy ? 'Guardando…' : 'Marcar como listo'}
           </button>
-          <a
-            className="btn btn-s"
+          <WaButton
+            phone={phone}
             href={waLink(phone, waSummary(order))}
-            target="_blank"
-            rel="noopener noreferrer"
+            missing={`${first} no dejó un número de WhatsApp.`}
           >
-            <Icon name="wa" />
             Escribir a {first} por WhatsApp
-          </a>
+          </WaButton>
         </div>
       ) : order.status === 'listo' ? (
         <div className="footer col">
@@ -323,15 +321,13 @@ export function SellerOrderDetail() {
             <Icon name="check" />
             {busy ? 'Guardando…' : 'Marcar como entregado'}
           </button>
-          <a
-            className="btn btn-s"
+          <WaButton
+            phone={phone}
             href={waLink(phone, waReady(order))}
-            target="_blank"
-            rel="noopener noreferrer"
+            missing={`${first} no dejó un número de WhatsApp.`}
           >
-            <Icon name="wa" />
             Escribir a {first} por WhatsApp
-          </a>
+          </WaButton>
         </div>
       ) : (
         <div className="footer">

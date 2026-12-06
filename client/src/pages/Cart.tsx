@@ -7,6 +7,7 @@ import { Icon } from '../components/Icon';
 import { Alert, Empty, ErrorBanner, Field, Sheet } from '../components/UI';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
+import { useToast } from '../context/ToastContext';
 import { api } from '../lib/api';
 import { bs, dayOf, fd, fdl, isoOf, toMin, todayIso } from '../lib/format';
 import { useFetch } from '../lib/useFetch';
@@ -16,7 +17,17 @@ type Errors = Record<string, string>;
 
 export function CartPage() {
   const { user } = useAuth();
-  const { cart, setQty, update, subtotal } = useCart();
+  const { cart, setQty, update, subtotal, restore } = useCart();
+  const { toast } = useToast();
+
+  const changeQty = (item: any, qty: number) => {
+    if (qty > 0) return setQty(item.key, qty);
+    const snapshot = cart;
+    setQty(item.key, 0);
+    toast(`Quitaste ${item.name} del carrito`, {
+      action: { label: 'Deshacer', fn: () => restore(snapshot) },
+    });
+  };
   const navigate = useNavigate();
   const { data } = useFetch(
     cart.businessId ? `/businesses/${cart.businessId}` : null,
@@ -201,7 +212,7 @@ export function CartPage() {
               >
                 <button
                   type="button"
-                  onClick={() => setQty(item.key, item.qty - 1)}
+                  onClick={() => changeQty(item, item.qty - 1)}
                   aria-label={
                     item.qty === 1 ? 'Quitar del carrito' : 'Quitar uno'
                   }
@@ -211,7 +222,7 @@ export function CartPage() {
                 <span className="v">{item.qty}</span>
                 <button
                   type="button"
-                  onClick={() => setQty(item.key, item.qty + 1)}
+                  onClick={() => changeQty(item, item.qty + 1)}
                   aria-label="Agregar uno"
                 >
                   <Icon name="plus" />

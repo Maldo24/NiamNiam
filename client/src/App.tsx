@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import {
   BrowserRouter,
   Navigate,
@@ -31,29 +30,6 @@ import { SellerCatalog } from './pages/seller/SellerCatalog';
 import { ProductForm } from './pages/seller/ProductForm';
 import { SellerProfile } from './pages/seller/SellerProfile';
 import { SellerHours } from './pages/seller/SellerHours';
-
-function StatusBar() {
-  const [time, setTime] = useState('');
-  useEffect(() => {
-    const tick = () => {
-      const date = new Date();
-      setTime(
-        `${String(date.getHours()).padStart(2, '0')}:${String(
-          date.getMinutes()
-        ).padStart(2, '0')}`
-      );
-    };
-    tick();
-    const id = setInterval(tick, 30000);
-    return () => clearInterval(id);
-  }, []);
-  return (
-    <div className="statusbar" aria-hidden="true">
-      <span>{time}</span>
-      <span className="sb-icons">▂▄▆ ᯤ ▭</span>
-    </div>
-  );
-}
 
 function Protected() {
   const { user } = useAuth();
@@ -94,15 +70,17 @@ function Splash() {
 
 function Frame() {
   const { booting } = useAuth();
+  const location = useLocation();
   return (
     <div className="stage">
-      <div className="phone">
-        <StatusBar />
+      <div className="app">
         <div className="vp">
           {booting ? (
             <Splash />
           ) : (
-            <Routes>
+            // La clave por ruta vuelve a montar la pantalla con una transición suave.
+            <div className="route" key={location.pathname}>
+            <Routes location={location}>
               <Route path="/login" element={<Login />} />
               <Route path="/registro" element={<Register />} />
               <Route element={<Protected />}>
@@ -157,6 +135,7 @@ function Frame() {
               </Route>
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            </div>
           )}
         </div>
         <ToastViewport />

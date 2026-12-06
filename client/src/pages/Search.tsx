@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Art } from '../components/Art';
 import { Icon } from '../components/Icon';
 import { Empty } from '../components/UI';
@@ -10,29 +10,42 @@ const POPULAR = ['Tortas de cumpleaños', 'Brownies', 'Cheesecake', 'Capuchino',
 
 export function Search() {
   const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const inputRef = useRef<HTMLInputElement>(null);
   const [input, setInput] = useState(params.get('q') || '');
   const [term, setTerm] = useState(params.get('q') || '');
   const [type, setType] = useState<'productos' | 'negocios'>('productos');
-  const [max, setMax] = useState(false);
   const [sort, setSort] = useState('cercano');
+
+  // El cursor queda en el buscador apenas se abre la pantalla.
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  // Busca mientras escribes (con una pequeña espera para no buscar letra por letra).
+  useEffect(() => {
+    const next = input.trim();
+    if (next === term) return undefined;
+    const id = setTimeout(() => setTerm(next), next ? 300 : 0);
+    return () => clearTimeout(id);
+  }, [input]);
 
   const query = new URLSearchParams({
     q: term,
     type: type === 'productos' ? 'products' : 'businesses',
     sort,
   });
-  if (max) query.set('maxPrice', '100');
 
   const { data, loading, error } = useFetch(term ? `/products/search?${query}` : null, [
     term,
     type,
     sort,
-    max,
   ]);
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     setTerm(input.trim());
+    inputRef.current?.blur();
   };
 
   const runSearch = (value: string) => {
@@ -42,43 +55,58 @@ export function Search() {
 
   const products = data?.products || [];
   const businesses = data?.businesses || [];
+  // Mientras llega la búsqueda nueva dejamos visibles los resultados anteriores.
+  const refreshing = loading && Boolean(data);
 
   return (
     <div className="scr">
-      <form className="hdr" onSubmit={submit}>
-        <Link className="ibtn" to="/" aria-label="Volver">
+      <header className="hdr big">
+        <button
+          type="button"
+          className="ibtn"
+          onClick={() =>
+            window.history.state?.idx > 0 ? navigate(-1) : navigate('/')
+          }
+          aria-label="Volver"
+        >
           <Icon name="back" />
-        </Link>
-        <div className="inp-wrap" style={{ flex: 1 }}>
+        </button>
+        <h1>Buscar</h1>
+      </header>
+      <div className="content">
+        <form className="search-box" onSubmit={submit} role="search">
+          <Icon name="search" />
           <input
-            className="inp"
+            ref={inputRef}
             type="search"
             value={input}
             placeholder="Busca postres o negocios"
-            style={{ borderRadius: 24, minHeight: 44 }}
             aria-label="Buscar"
+            enterKeyHint="search"
             onChange={(event) => setInput(event.target.value)}
           />
+          {loading ? <span className="spinner" aria-label="Buscando" /> : null}
           {input ? (
             <button
               type="button"
-              className="ibtn"
+              className="ibtn sm"
               onClick={() => {
                 setInput('');
                 setTerm('');
+                inputRef.current?.focus();
               }}
               aria-label="Borrar búsqueda"
             >
               <Icon name="x" />
             </button>
           ) : null}
-        </div>
-      </form>
-      <div className="content">
-        <div className="chips scroll">
+        </form>
+        <div className="chips scroll" role="radiogroup" aria-label="Buscar en">
           <button
             type="button"
             className={`chip ${type === 'productos' ? 'on' : ''}`}
+            role="radio"
+            aria-checked={type === 'productos'}
             onClick={() => setType('productos')}
           >
             Productos
@@ -86,22 +114,14 @@ export function Search() {
           <button
             type="button"
             className={`chip ${type === 'negocios' ? 'on' : ''}`}
+            role="radio"
+            aria-checked={type === 'negocios'}
             onClick={() => setType('negocios')}
           >
             Negocios
           </button>
-          {type === 'productos' ? (
-            <button
-              type="button"
-              className={`chip ${max ? 'on' : ''}`}
-              aria-pressed={max}
-              onClick={() => setMax((value) => !value)}
-            >
-              Hasta Bs 100
-            </button>
-          ) : null}
         </div>
-        {type === 'productos' ? (
+        {type === 'productos' && term ? (
           <select
             className="inp"
             value={sort}
@@ -114,6 +134,7 @@ export function Search() {
           </select>
         ) : null}
 
+        <div className={`results ${refreshing ? 'is-refreshing' : ''}`} aria-busy={loading}>
         {!term ? (
           <>
             <div className="stack">
@@ -139,7 +160,7 @@ export function Search() {
               </div>
             </div>
           </>
-        ) : loading ? (
+        ) : loading && !data ? (
           <div className="stack">
             {[0, 1, 2].map((item) => (
               <div className="row" style={{ gap: 12 }} key={item}>
@@ -259,6 +280,7 @@ export function Search() {
             text="Prueba con otro nombre o revisa la ortografía."
           />
         )}
+        </div>
       </div>
     </div>
   );

@@ -146,6 +146,7 @@ export function CartProvider({ children }) {
   }, []);
 
   const clear = useCallback(() => setCart(emptyCart()), []);
+  const restore = useCallback((snapshot) => setCart(snapshot), []);
 
   const count = useMemo(
     () => cart.items.reduce((sum, item) => sum + item.qty, 0),
@@ -165,6 +166,7 @@ export function CartProvider({ children }) {
         removeItem,
         update,
         clear,
+        restore,
         count,
         subtotal,
       }}

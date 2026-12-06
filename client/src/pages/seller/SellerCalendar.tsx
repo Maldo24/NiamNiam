@@ -115,7 +115,7 @@ export function SellerCalendar() {
       setSheet(null);
       toast(message);
     } catch (err: any) {
-      toast(err.message || 'No pudimos guardar el horario.');
+      toast(err.message || 'No pudimos guardar el horario.', { kind: 'error' });
     } finally {
       setSaving(false);
     }
@@ -134,7 +134,7 @@ export function SellerCalendar() {
 
   const saveHours = () => {
     if (range[0] >= range[1]) {
-      toast('La hora de cierre debe ser después de la de apertura.');
+      toast('La hora de cierre debe ser después de la de apertura.', { kind: 'error' });
       return;
     }
     const rest = (business.exceptions || []).filter(
