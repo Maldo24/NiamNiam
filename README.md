@@ -25,11 +25,13 @@ El proyecto es un monorepo con dos paquetes:
 
 ## Puesta en marcha
 
-### 1. Instalar dependencias
+### 1. Clonar e instalar dependencias
 
-Desde la raíz del proyecto:
+Clona el repositorio y entra a la carpeta raíz (aquí se asume `NiamNiam/`; ajusta el nombre si la
+clonaste con otro):
 
 ```bash
+git clone <url-del-repositorio> NiamNiam
 cd NiamNiam
 npm install
 ```
@@ -39,7 +41,13 @@ npm install
 Copia el archivo de ejemplo y edítalo:
 
 ```bash
+# bash / Git Bash / macOS / Linux
 cp server/.env.example server/.env
+```
+
+```powershell
+# Windows PowerShell
+Copy-Item server/.env.example server/.env
 ```
 
 Abre `server/.env` y pega tu cadena de conexión de MongoDB Atlas:
@@ -93,10 +101,10 @@ falta configurar CORS ni una URL extra en desarrollo.
 
 ## Cuentas de demostración
 
-| Rol      | Correo                 | Contraseña | Negocio                    |
-| -------- | ---------------------- | ---------- | -------------------------- |
-| Cliente  | `mayra@correo.com`     | `namnam123`| —                          |
-| Vendedor | `vendedor@namnam.com`  | `namnam123`| Pastelería Dulce Hogar     |
+| Rol      | Correo                | Contraseña  | Negocio                |
+| -------- | --------------------- | ----------- | ---------------------- |
+| Cliente  | `mayra@correo.com`    | `namnam123` | —                      |
+| Vendedor | `vendedor@namnam.com` | `namnam123` | Pastelería Dulce Hogar |
 
 El vendedor demo es dueño de **Pastelería Dulce Hogar** (slug `dulce-hogar`), que incluye
 productos, dos sucursales y pedidos en distintos estados.
@@ -184,7 +192,9 @@ mostrar disponibilidad:
 - **Preparación mínima**: los horarios de retiro empiezan 30 minutos después de la hora actual
   cuando el pedido es para hoy.
 - **Expiración**: una solicitud `pendiente` que el vendedor no responde en **24 horas** pasa a
-  `vencido` automáticamente.
+  `vencido`. No hay una tarea en segundo plano: el cambio se aplica al consultar pedidos (al
+  listar o abrir pedidos del cliente o del vendedor), así que en la base puede seguir figurando
+  como `pendiente` hasta la siguiente consulta.
 - **Estados del pedido**:
 
   `pendiente → aceptado → listo → entregado`
@@ -209,18 +219,18 @@ El token se obtiene en `POST /api/auth/login` o `POST /api/auth/register`.
 
 ### Autenticación — `/api/auth`
 
-| Método   | Ruta                             | Descripción                             |
-| -------- | -------------------------------- | --------------------------------------- |
-| `POST`   | `/register`                      | Registro de cliente o vendedor.          |
-| `POST`   | `/login`                         | Inicio de sesión; devuelve token y usuario. |
-| `GET`    | `/me`                            | Usuario autenticado.                     |
-| `PATCH`  | `/me`                            | Actualiza nombre, teléfono, etc.         |
-| `PUT`    | `/me/allergies`                  | Reemplaza alergias del cliente.          |
-| `POST`   | `/me/addresses`                  | Agrega dirección.                        |
-| `PATCH`  | `/me/addresses/:addressId`       | Edita dirección.                         |
-| `DELETE` | `/me/addresses/:addressId`       | Elimina dirección.                       |
-| `GET`    | `/demo-accounts`                 | Credenciales demo.                       |
-| `GET`    | `/slug-suggestion/:name`         | Sugiere slug de negocio disponible.      |
+| Método   | Ruta                       | Descripción                                 |
+| -------- | -------------------------- | ------------------------------------------- |
+| `POST`   | `/register`                | Registro de cliente o vendedor.             |
+| `POST`   | `/login`                   | Inicio de sesión; devuelve token y usuario. |
+| `GET`    | `/me`                      | Usuario autenticado.                        |
+| `PATCH`  | `/me`                      | Actualiza nombre, teléfono, etc.            |
+| `PUT`    | `/me/allergies`            | Reemplaza alergias del cliente.             |
+| `POST`   | `/me/addresses`            | Agrega dirección.                           |
+| `PATCH`  | `/me/addresses/:addressId` | Edita dirección.                            |
+| `DELETE` | `/me/addresses/:addressId` | Elimina dirección.                          |
+| `GET`    | `/demo-accounts`           | Credenciales demo (público, sin token).     |
+| `GET`    | `/slug-suggestion/:name`   | Sugiere slug de negocio disponible.         |
 
 ### Negocios — `/api/businesses`
 
@@ -266,6 +276,18 @@ El token se obtiene en `POST /api/auth/login` o `POST /api/auth/register`.
 | `GET`  | `/api/config`    | Catálogos: rubros, zonas, categorías, alérgenos. |
 
 ### Ejemplo rápido con `curl`
+
+Requiere bash (Git Bash, WSL, macOS o Linux) y [`jq`](https://jqlang.github.io/jq/). En Windows
+PowerShell puedes usar `Invoke-RestMethod`:
+
+```powershell
+$login = Invoke-RestMethod -Method Post http://localhost:4000/api/auth/login `
+  -ContentType 'application/json' `
+  -Body '{"email":"mayra@correo.com","password":"namnam123"}'
+(Invoke-RestMethod http://localhost:4000/api/businesses).businesses.name
+(Invoke-RestMethod http://localhost:4000/api/orders/mine `
+  -Headers @{ Authorization = "Bearer $($login.token)" }).orders.number
+```
 
 ```bash
 # Login
@@ -315,8 +337,9 @@ sección del otro, se le redirige a su pantalla correspondiente.
 
 ## Notas de desarrollo
 
-- **TypeScript**: el cliente usa `strict: false` para facilitar la migración desde el prototipo;
-  el servidor compila con `NodeNext` y extensiones `.js` en los imports.
+- **TypeScript**: cliente y servidor usan `strict: false` para facilitar la migración desde el
+  prototipo; el servidor usa `NodeNext` y extensiones `.js` en los imports. El servidor no se
+  compila: se ejecuta directamente con `tsx` (también en `npm start`).
 - **Variables del cliente**: por defecto usa rutas relativas `/api` (proxy de Vite). Para apuntar
   a otro backend, define `VITE_API_URL` al compilar/levantar el cliente.
 - **CORS**: el servidor permite `CLIENT_ORIGIN` y cualquier `http://localhost:<puerto>`.
@@ -354,4 +377,7 @@ Pendiente para producción:
 
 - Pegar la cadena real de MongoDB Atlas en `server/.env`.
 - Definir un `JWT_SECRET` seguro.
-- Configurar un servicio de despliegue para cliente y servidor.
+- Desactivar `GET /api/auth/demo-accounts` (expone las credenciales demo sin autenticación) y no
+  ejecutar el seed sobre la base de producción.
+- Configurar un servicio de despliegue para cliente y servidor. Express no sirve `client/dist`,
+  así que el cliente se despliega por separado (definiendo `VITE_API_URL` y `CLIENT_ORIGIN`).
