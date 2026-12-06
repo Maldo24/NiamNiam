@@ -14,7 +14,7 @@ import {
   slotsFor,
 } from '../services/rules.js';
 import { cleanPhone, uniqueSlug } from '../services/util.js';
-import { businessJSON, byDistance, originFrom } from '../services/geo.js';
+import { businessJSON, byDistance, cleanGeo, originFrom } from '../services/geo.js';
 
 const router = Router();
 
@@ -184,6 +184,7 @@ router.patch(
     if (body.zone !== undefined) business.zone = body.zone;
     if (body.reference !== undefined) business.reference = body.reference;
     if (Array.isArray(body.pin)) business.pin = body.pin;
+    if (body.geo !== undefined) business.geo = cleanGeo(body.geo);
     if (body.art !== undefined) business.art = body.art;
     if (body.week && typeof body.week === 'object') business.week = body.week;
     if (Array.isArray(body.exceptions)) {
@@ -207,6 +208,7 @@ router.patch(
           zone: location.zone || '',
           reference: location.reference || '',
           pin: Array.isArray(location.pin) ? location.pin : [50, 50],
+          geo: cleanGeo(location.geo),
         }));
       if (!locations.length) {
         return res
@@ -214,6 +216,11 @@ router.patch(
           .json({ error: 'El negocio necesita al menos una sucursal.' });
       }
       business.locations = locations;
+      // La primera sucursal es la ubicación del negocio (para las distancias).
+      if (locations[0].geo) {
+        business.geo = locations[0].geo;
+        business.address = locations[0].address || business.address;
+      }
     }
 
     await business.save();

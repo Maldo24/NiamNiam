@@ -5,6 +5,7 @@ import { User } from '../models/User.js';
 import { Business } from '../models/Business.js';
 import { asyncHandler, requireAuth } from '../middleware/auth.js';
 import { cleanPhone, slugify, uniqueSlug } from '../services/util.js';
+import { cleanGeo } from '../services/geo.js';
 
 const router = Router();
 
@@ -171,7 +172,7 @@ router.post(
   '/me/addresses',
   requireAuth,
   asyncHandler(async (req, res) => {
-    const { name, address, zone, reference, pin } = req.body || {};
+    const { name, address, zone, reference, pin, geo } = req.body || {};
     if (!String(address || '').trim()) {
       return res.status(400).json({ error: 'La dirección es obligatoria.' });
     }
@@ -181,6 +182,7 @@ router.post(
       zone: zone || '',
       reference: reference || '',
       pin: Array.isArray(pin) ? pin : [50, 50],
+      geo: cleanGeo(geo),
     });
     await req.user.save();
     res.status(201).json({ user: req.user });
@@ -193,12 +195,13 @@ router.patch(
   asyncHandler(async (req, res) => {
     const address = req.user.addresses.id(req.params.addressId);
     if (!address) return res.status(404).json({ error: 'Dirección no encontrada.' });
-    const { name, address: line, zone, reference, pin } = req.body || {};
+    const { name, address: line, zone, reference, pin, geo } = req.body || {};
     if (line !== undefined) address.address = String(line).trim();
     if (name !== undefined) address.name = name;
     if (zone !== undefined) address.zone = zone;
     if (reference !== undefined) address.reference = reference;
     if (Array.isArray(pin)) address.pin = pin;
+    if (geo !== undefined) address.geo = cleanGeo(geo);
     await req.user.save();
     res.json({ user: req.user });
   })

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Header } from '../components/Chrome';
 import { Icon } from '../components/Icon';
+import { PlaceMap } from '../components/PlaceMap';
 import { Alert, Empty, Sheet, StatusTag, WaButton } from '../components/UI';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -351,6 +352,9 @@ export function OrderDetail() {
             <Icon name="pin" />
             {order.pickupLocation.name} · {order.pickupLocation.address}
           </div>
+        ) : null}
+        {order.mode === 'local' && order.pickupLocation ? (
+          <PlaceMap place={order.pickupLocation} label="Cómo llegar" />
         ) : null}
         {order.mode === 'delivery' && order.deliveryAddress ? (
           <div className="meta">

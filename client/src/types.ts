@@ -7,6 +7,8 @@ export interface Address {
   zone: string;
   reference: string;
   pin: number[];
+  /** Coordenadas reales (mapa de OpenStreetMap). */
+  geo?: { lat: number; lng: number } | null;
 }
 
 export type Week = Record<string, [string, string] | null>;
@@ -25,6 +27,8 @@ export interface Location {
   zone: string;
   reference: string;
   pin: number[];
+  /** Coordenadas reales (mapa de OpenStreetMap). */
+  geo?: { lat: number; lng: number } | null;
 }
 
 export interface Business {
@@ -42,6 +46,8 @@ export interface Business {
   zone: string;
   reference: string;
   pin: number[];
+  /** Coordenadas reales (mapa de OpenStreetMap). */
+  geo?: { lat: number; lng: number } | null;
   art: string;
   week: Week;
   exceptions: Exception[];
@@ -95,6 +101,8 @@ export interface Place {
   zone: string;
   reference: string;
   pin: number[];
+  /** Coordenadas reales (mapa de OpenStreetMap). */
+  geo?: { lat: number; lng: number } | null;
 }
 
 export interface Order {

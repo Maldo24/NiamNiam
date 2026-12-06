@@ -19,11 +19,15 @@ const CLIENT_EMAIL = 'mayra@correo.com';
 const SELLER_EMAIL = 'vendedor@namnam.com';
 const DEMO_PASSWORD = 'namnam123';
 
-// Los datos demo no llevan teléfonos inventados: un número con formato válido
-// puede ser de una persona real y los botones de WhatsApp le escribirían.
-// Si quieres probar WhatsApp, define SEED_WHATSAPP con un número tuyo
-// (8 dígitos, ej. 7xxxxxxx); se usa para todos los negocios y clientes demo.
-const SEED_PHONE = String(process.env.SEED_WHATSAPP || '').replace(/\D/g, '');
+// Los datos demo usan solo los dos números de WhatsApp del equipo (+591),
+// nunca números inventados. Se reparten alternados entre negocios y clientes.
+// SEED_WHATSAPP permite cambiarlos: números de 8 dígitos separados por coma.
+const SEED_PHONES = String(process.env.SEED_WHATSAPP || '67455977,60781562')
+  .split(',')
+  .map((value) => value.replace(/\D/g, '').slice(-8))
+  .filter((value) => value.length === 8);
+const phoneAt = (index: number) =>
+  SEED_PHONES.length ? SEED_PHONES[index % SEED_PHONES.length] : '';
 
 function parseWhen(text) {
   if (!text) return null;
@@ -68,7 +72,7 @@ async function seed() {
     email: CLIENT_EMAIL,
     passwordHash: User.hashPassword(DEMO_PASSWORD),
     role: 'client',
-    phone: SEED_PHONE,
+    phone: phoneAt(1),
     allergies: ['Maní'],
     addresses: [
       {
@@ -93,16 +97,16 @@ async function seed() {
     email: SELLER_EMAIL,
     passwordHash: User.hashPassword(DEMO_PASSWORD),
     role: 'seller',
-    phone: SEED_PHONE,
+    phone: phoneAt(0),
   });
 
   const businessByKey = new Map();
-  for (const source of raw.businesses) {
+  for (const [index, source] of raw.businesses.entries()) {
     const business = await Business.create({
       name: source.name,
       slug: source.slug || (await uniqueSlug(Business, source.name)),
       rubro: source.rubro,
-      phone: SEED_PHONE,
+      phone: phoneAt(index),
       email: `hola+${source.slug}@namnam.com`,
       address: source.addr,
       zone: source.zona,
@@ -188,7 +192,7 @@ async function seed() {
         number: source.id,
         client: source.client === 'Mayra Jaldin' ? client._id : null,
         clientName: source.client,
-        clientPhone: SEED_PHONE,
+        clientPhone: source.client === 'Mayra Jaldin' ? phoneAt(1) : phoneAt(0),
         business: business._id,
         items: source.items.map((item) => {
           const product = productByKey.get(item.pid);

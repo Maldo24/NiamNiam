@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Art } from '../components/Art';
 import { CartButton, Header } from '../components/Chrome';
 import { Icon } from '../components/Icon';
+import { PlaceMap } from '../components/PlaceMap';
 import { AllergenBadges, ProductCard } from '../components/ProductCard';
 import { Empty } from '../components/UI';
 import { useAuth } from '../context/AuthContext';
@@ -104,6 +105,7 @@ export function BusinessPage() {
                   }`
                 : ''}
             </div>
+            <PlaceMap place={business.locations?.[0]?.geo ? business.locations[0] : business} label="Cómo llegar" />
             <div className="row" style={{ flexWrap: 'wrap' }}>
               <span className={`tag ${todayLine(business).className}`}>
                 {todayLine(business).text}

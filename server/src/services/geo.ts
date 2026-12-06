@@ -31,6 +31,15 @@ export function geoOf(doc: any): LatLng | null {
   return coordsFromPin(doc?.pin);
 }
 
+/** Valida unas coordenadas que llegan del cliente; undefined si no sirven. */
+export function cleanGeo(value: any): LatLng | undefined {
+  const lat = Number(value?.lat);
+  const lng = Number(value?.lng);
+  if (value == null || !Number.isFinite(lat) || !Number.isFinite(lng)) return undefined;
+  if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return undefined;
+  return { lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6 };
+}
+
 /** Lee ?lat=&lng= de la consulta; null si faltan o no son válidos. */
 export function originFrom(query: any): LatLng | null {
   const lat = Number(query?.lat);

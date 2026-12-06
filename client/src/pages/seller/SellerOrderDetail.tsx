@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Header } from '../../components/Chrome';
 import { Icon } from '../../components/Icon';
+import { PlaceMap } from '../../components/PlaceMap';
 import { Alert, Empty, Sheet, StatusTag, WaButton } from '../../components/UI';
 import { useToast } from '../../context/ToastContext';
 import { api } from '../../lib/api';
@@ -212,6 +213,9 @@ export function SellerOrderDetail() {
                 ? ` · Ref.: ${order.deliveryAddress.reference}`
                 : ''}
             </div>
+          ) : null}
+          {order.mode === 'delivery' && order.deliveryAddress ? (
+            <PlaceMap place={order.deliveryAddress} label="Abrir la dirección en mapas" />
           ) : null}
         </div>
 

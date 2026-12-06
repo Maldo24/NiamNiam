@@ -168,6 +168,7 @@ router.post(
         zone: location.zone,
         reference: location.reference,
         pin: location.pin,
+        geo: location.geo,
       };
     } else {
       const address =
@@ -183,6 +184,7 @@ router.post(
         zone: address.zone,
         reference: address.reference,
         pin: address.pin,
+        geo: address.geo,
       };
     }
 
