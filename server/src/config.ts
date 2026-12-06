@@ -18,7 +18,11 @@ export const CLIENT_ORIGINS = CLIENT_ORIGIN.split(',')
 
 // Muestra las cuentas demo en GET /api/auth/demo-accounts. Ponlo en false si
 // el despliegue no es una demostración.
-export const SHOW_DEMO_ACCOUNTS = process.env.SHOW_DEMO_ACCOUNTS !== 'false';
+// Cuentas de prueba: activas en desarrollo; en producción solo si
+// SHOW_DEMO_ACCOUNTS=true.
+export const SHOW_DEMO_ACCOUNTS = process.env.SHOW_DEMO_ACCOUNTS
+  ? process.env.SHOW_DEMO_ACCOUNTS === 'true'
+  : !IS_PROD;
 
 export const RUBROS = [
   'Repostería',

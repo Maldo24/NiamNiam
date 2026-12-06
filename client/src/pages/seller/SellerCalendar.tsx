@@ -33,6 +33,7 @@ export function SellerCalendar() {
     data: incoming,
     loading: loadingOrders,
     error: ordersError,
+    reload: reloadOrders,
   } = useFetch('/orders/incoming');
   const business = mine?.business;
   const orders = incoming?.orders || [];
@@ -75,6 +76,10 @@ export function SellerCalendar() {
           <Empty
             icon="wifi"
             title="No pudimos cargar tu calendario"
+            onRetry={() => {
+              reloadBusiness();
+              reloadOrders();
+            }}
             text={
               businessError?.message ||
               ordersError?.message ||

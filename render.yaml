@@ -31,4 +31,4 @@ services:
       - key: JWT_EXPIRES
         value: 30d
       - key: SHOW_DEMO_ACCOUNTS
-        value: "true"
+        value: "false"

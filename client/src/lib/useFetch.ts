@@ -30,5 +30,14 @@ export function useFetch(path, deps = []) {
   }, [path, nonce, ...deps]);
 
   const reload = useCallback(() => setNonce((n) => n + 1), []);
+
+  // Si falló por falta de internet, vuelve a intentar apenas regrese.
+  useEffect(() => {
+    if (!state.error) return undefined;
+    const retry = () => reload();
+    window.addEventListener('online', retry);
+    return () => window.removeEventListener('online', retry);
+  }, [state.error, reload]);
+
   return { ...state, reload };
 }

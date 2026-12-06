@@ -8,6 +8,7 @@ import { useToast } from '../../context/ToastContext';
 import { api } from '../../lib/api';
 import { ART_KINDS } from '../../lib/art';
 import { ALERGENOS, CATEGORIAS } from '../../lib/constants';
+import { clean } from '../../lib/format';
 import { useFetch } from '../../lib/useFetch';
 import type { Product } from '../../types';
 
@@ -86,13 +87,13 @@ export function ProductForm() {
   }, [business?.categories, form.category]);
 
   const filteredCategories = categories.filter((category) =>
-    category.toLowerCase().includes(categoryQuery.trim().toLowerCase())
+    category.toLowerCase().includes(clean(categoryQuery).toLowerCase())
   );
   const canCreate =
-    categoryQuery.trim().length > 0 &&
+    clean(categoryQuery).length > 0 &&
     !categories.some(
       (category) =>
-        category.toLowerCase() === categoryQuery.trim().toLowerCase()
+        category.toLowerCase() === clean(categoryQuery).toLowerCase()
     );
 
   const set = (key: string, value: any) => {
@@ -618,12 +619,12 @@ export function ProductForm() {
               type="button"
               className="btn btn-s"
               onClick={() => {
-                set('category', categoryQuery.trim());
+                set('category', clean(categoryQuery));
                 setSheet(null);
               }}
             >
               <Icon name="plus" />
-              Crear “{categoryQuery.trim()}”
+              Crear “{clean(categoryQuery)}”
             </button>
           ) : null}
           <div className="list">

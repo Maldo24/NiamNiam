@@ -30,11 +30,12 @@ const businessSchema = new mongoose.Schema(
     description: { type: String, default: '' },
     phone: { type: String, default: '' },
     email: { type: String, default: '' },
-    distanceKm: { type: Number, default: 1.5 },
     address: { type: String, default: '' },
     zone: { type: String, default: '' },
     reference: { type: String, default: '' },
     pin: { type: [Number], default: [50, 50] },
+    // Coordenadas reales (Fase 3). Si faltan, se calculan desde el pin.
+    geo: { lat: { type: Number }, lng: { type: Number } },
     art: { type: String, default: 'default' },
     week: {
       type: mongoose.Schema.Types.Mixed,
@@ -52,7 +53,19 @@ const businessSchema = new mongoose.Schema(
     locations: { type: [locationSchema], default: [] },
     categories: { type: [String], default: [] },
   },
-  schemaOptions
+  {
+    ...schemaOptions,
+    toJSON: {
+      virtuals: true,
+      transform(_doc, ret) {
+        (ret as any).id = String(ret._id);
+        delete ret._id;
+        // La distancia se calcula por pedido (services/geo), nunca se guarda.
+        delete (ret as any).distanceKm;
+        return ret;
+      },
+    },
+  }
 );
 
 export const Business: any = mongoose.model('Business', businessSchema);

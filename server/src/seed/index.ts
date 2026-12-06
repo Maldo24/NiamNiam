@@ -104,7 +104,6 @@ async function seed() {
       rubro: source.rubro,
       phone: SEED_PHONE,
       email: `hola+${source.slug}@namnam.com`,
-      distanceKm: source.km,
       address: source.addr,
       zone: source.zona,
       reference: source.ref,

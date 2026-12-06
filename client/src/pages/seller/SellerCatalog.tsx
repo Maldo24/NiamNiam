@@ -24,6 +24,7 @@ export function SellerCatalog() {
   const { data, loading, error, reload } = useFetch('/businesses/mine');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [confirming, setConfirming] = useState(false);
 
   const business = data?.business;
   const products: Product[] = data?.products || [];
@@ -52,6 +53,7 @@ export function SellerCatalog() {
     try {
       await api(`/products/${selected.id}`, { method: 'DELETE' });
       setSelectedId(null);
+      setConfirming(false);
       reload();
       toast(`Eliminaste ${selected.name}`);
     } catch (err: any) {
@@ -82,6 +84,7 @@ export function SellerCatalog() {
           <Empty
             icon="wifi"
             title="No pudimos cargar tu catálogo"
+            onRetry={reload}
             text={error?.message || 'Revisa tu conexión e inténtalo otra vez.'}
           />
         </div>
@@ -180,7 +183,13 @@ export function SellerCatalog() {
       <TabBar active="/vendedor/catalogo" />
 
       {selected ? (
-        <Sheet title={selected.name} onClose={() => setSelectedId(null)}>
+        <Sheet
+          title={selected.name}
+          onClose={() => {
+            setSelectedId(null);
+            setConfirming(false);
+          }}
+        >
           <div className="row" style={{ gap: 12 }}>
             <span
               className="ph"
@@ -224,17 +233,34 @@ export function SellerCatalog() {
             <Icon name="edit" />
             Editar producto
           </Link>
-          <button type="button" className="btn btn-do" onClick={remove} disabled={deleting}>
-            <Icon name="trash" />
-            {deleting ? 'Eliminando…' : 'Eliminar producto'}
-          </button>
-          <p className="hint">
-            <Icon name="info" />
-            <span>
-              Los pedidos activos se mantienen, pero el producto ya no se podrá
-              pedir.
-            </span>
-          </p>
+          {confirming ? (
+            <div className="alert alert-w confirm-box" role="alert">
+              <b>¿Eliminar {selected.name}?</b>
+              <span>
+                Los pedidos activos se mantienen, pero ya nadie podrá pedirlo. No se
+                puede deshacer.
+              </span>
+              <div className="grid2">
+                <button
+                  type="button"
+                  className="btn btn-s"
+                  onClick={() => setConfirming(false)}
+                  disabled={deleting}
+                >
+                  Cancelar
+                </button>
+                <button type="button" className="btn btn-do" onClick={remove} disabled={deleting}>
+                  <Icon name="trash" />
+                  {deleting ? 'Eliminando…' : 'Sí, eliminar'}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button type="button" className="btn btn-do" onClick={() => setConfirming(true)}>
+              <Icon name="trash" />
+              Eliminar producto
+            </button>
+          )}
         </Sheet>
       ) : null}
     </div>

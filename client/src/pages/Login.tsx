@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '../components/Icon';
-import { Alert, ErrorBanner, Field } from '../components/UI';
+import { ErrorBanner, Field } from '../components/UI';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { DEMO } from '../lib/constants';
+import { api } from '../lib/api';
 
 export function Login() {
   const { user, login } = useAuth();
@@ -13,8 +13,20 @@ export function Login() {
     toast(`Hola, ${String(nextUser?.name || '').split(' ')[0]}. Ingresaste a tu cuenta.`);
   const navigate = useNavigate();
   const location = useLocation();
-  const [email, setEmail] = useState('mayra@correo.com');
-  const [password, setPassword] = useState('namnam123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  // Las cuentas de prueba solo existen si el servidor las ofrece (no en producción).
+  const [demoAccounts, setDemoAccounts] = useState<any>(null);
+
+  useEffect(() => {
+    let alive = true;
+    api('/auth/demo-accounts', { auth: false })
+      .then((data) => alive && setDemoAccounts(data))
+      .catch(() => alive && setDemoAccounts(null));
+    return () => {
+      alive = false;
+    };
+  }, []);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -50,12 +62,14 @@ export function Login() {
   };
 
   const demo = async (role: 'client' | 'seller') => {
-    setEmail(DEMO[role].email);
-    setPassword(DEMO[role].password);
+    const account = demoAccounts?.[role];
+    if (!account) return;
+    setEmail(account.email);
+    setPassword(account.password);
     setError('');
     setLoading(true);
     try {
-      const nextUser = await login(DEMO[role].email, DEMO[role].password);
+      const nextUser = await login(account.email, account.password);
       greet(nextUser);
       navigate(nextUser.role === 'seller' ? '/vendedor' : '/', {
         replace: true,
@@ -129,6 +143,7 @@ export function Login() {
             {loading ? 'Ingresando…' : 'Ingresar'}
           </button>
         </form>
+        {demoAccounts ? (
         <div className="stack">
           <p className="lbl">Cuentas de prueba</p>
           <div className="grid2">
@@ -149,17 +164,18 @@ export function Login() {
               Vendedor
             </button>
           </div>
+          <p className="hint">
+            <Icon name="info" />
+            <span>Entras con datos de ejemplo. Solo para probar la app.</span>
+          </p>
         </div>
+        ) : null}
         <p className="muted" style={{ textAlign: 'center' }}>
           ¿No tienes cuenta?{' '}
           <Link className="link" to="/registro">
             Crear cuenta
           </Link>
         </p>
-        <Alert kind="i" title="Cuentas demo">
-          Cliente: mayra@correo.com · Vendedor: vendedor@namnam.com. La contraseña
-          es namnam123.
-        </Alert>
       </div>
     </div>
   );

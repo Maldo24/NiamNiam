@@ -39,6 +39,11 @@ export const MONL = [
   'diciembre',
 ];
 
+/** Quita espacios al inicio/final y junta espacios repetidos. */
+export const clean = (s: string) => String(s || '').replace(/\s+/g, ' ').trim();
+/** Distancia legible: "1,2 km" o "350 m". Vacío si no se conoce. */
+export const km = (d: number | null | undefined) =>
+  d == null ? '' : d < 1 ? `${Math.max(50, Math.round((d * 1000) / 50) * 50)} m` : `${String(d).replace('.', ',')} km`;
 export const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export const bs = (n) => `Bs ${n}`;
 export const isoOf = (d) =>

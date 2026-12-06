@@ -6,6 +6,7 @@ import authRoutes from './routes/auth.js';
 import businessRoutes from './routes/businesses.js';
 import productRoutes from './routes/products.js';
 import orderRoutes from './routes/orders.js';
+import { tidyBody } from './middleware/tidy.js';
 
 export const app = express();
 
@@ -21,6 +22,7 @@ app.use(
   })
 );
 app.use(express.json({ limit: '1mb' }));
+app.use(tidyBody);
 
 app.get('/api/health', (_req, res) => {
   res.json({

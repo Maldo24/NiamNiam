@@ -29,6 +29,17 @@ export function pinFromCoords(lat: number, lng: number) {
   return { pin, inside };
 }
 
+/** Inverso de pinFromCoords: lat/lng aproximados de un punto del dibujo. */
+export function coordsFromPin(pin?: number[] | null) {
+  if (!Array.isArray(pin) || pin.length < 2) return null;
+  const [x, y] = pin.map(Number);
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+  return {
+    lat: MAP_BOUNDS.north - (y / 100) * (MAP_BOUNDS.north - MAP_BOUNDS.south),
+    lng: MAP_BOUNDS.west + (x / 100) * (MAP_BOUNDS.east - MAP_BOUNDS.west),
+  };
+}
+
 export function addrFromPin(pin = [50, 46]) {
   const x = pin[0];
   const y = pin[1] * 0.62;

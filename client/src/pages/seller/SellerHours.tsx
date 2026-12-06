@@ -248,6 +248,7 @@ export function SellerHours() {
           <Empty
             icon="wifi"
             title="No pudimos cargar tu horario"
+            onRetry={reload}
             text={error?.message || 'Revisa tu conexión e inténtalo otra vez.'}
           />
         </div>

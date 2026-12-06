@@ -8,7 +8,9 @@ import {
 } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
+import { LocationProvider } from './context/LocationContext';
 import { ToastProvider, ToastViewport } from './context/ToastContext';
+import { ConnectionBanner } from './components/Connection';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
 import { Home } from './pages/Home';
@@ -74,6 +76,7 @@ function Frame() {
   return (
     <div className="stage">
       <div className="app">
+        <ConnectionBanner />
         <div className="vp">
           {booting ? (
             <Splash />
@@ -152,9 +155,11 @@ export function App() {
     <BrowserRouter basename={basename}>
       <AuthProvider>
         <CartProvider>
+          <LocationProvider>
           <ToastProvider>
             <Frame />
           </ToastProvider>
+          </LocationProvider>
         </CartProvider>
       </AuthProvider>
     </BrowserRouter>

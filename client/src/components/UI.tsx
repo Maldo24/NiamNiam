@@ -39,7 +39,7 @@ export function StatusTag({ status }: any) {
   return <span className={`tag ${info.className}`}>{info.label}</span>;
 }
 
-export function Empty({ icon = 'receipt', title, text, children }: any) {
+export function Empty({ icon = 'receipt', title, text, children, onRetry }: any) {
   return (
     <div className="empty">
       <div className="ill">
@@ -47,6 +47,11 @@ export function Empty({ icon = 'receipt', title, text, children }: any) {
       </div>
       <h2 className="h-sec">{title}</h2>
       <p className="muted">{text}</p>
+      {onRetry ? (
+        <button type="button" className="btn btn-s" onClick={onRetry}>
+          Reintentar
+        </button>
+      ) : null}
       {children}
     </div>
   );

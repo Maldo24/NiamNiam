@@ -9,6 +9,7 @@ const addressSchema = new mongoose.Schema(
     zone: { type: String, default: '' },
     reference: { type: String, default: '' },
     pin: { type: [Number], default: [50, 50] },
+    geo: { lat: { type: Number }, lng: { type: Number } },
   },
   embeddedOptions
 );

@@ -36,7 +36,8 @@ export interface Business {
   description: string;
   phone: string;
   email: string;
-  distanceKm: number;
+  /** Calculada por el servidor desde tu ubicación; null si no se conoce. */
+  distanceKm?: number | null;
   address: string;
   zone: string;
   reference: string;

@@ -14,6 +14,7 @@ import {
   slotsFor,
 } from '../services/rules.js';
 import { cleanPhone, uniqueSlug } from '../services/util.js';
+import { businessJSON, byDistance, originFrom } from '../services/geo.js';
 
 const router = Router();
 
@@ -32,7 +33,9 @@ router.get(
       const rx = new RegExp(escapeRegex(q), 'i');
       filter.$or = [{ name: rx }, { rubro: rx }, { description: rx }];
     }
-    const businesses = await Business.find(filter).sort({ distanceKm: 1 });
+    const origin = originFrom(req.query);
+    const found = await Business.find(filter);
+    const businesses = found.map((business) => businessJSON(business, origin)).sort(byDistance);
     res.json({ businesses });
   })
 );

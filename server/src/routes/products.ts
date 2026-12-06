@@ -2,6 +2,8 @@ import { Router } from 'express';
 import mongoose from 'mongoose';
 import { Business } from '../models/Business.js';
 import { Product } from '../models/Product.js';
+import { Order } from '../models/Order.js';
+import { businessJSON, byDistance, originFrom } from '../services/geo.js';
 import { asyncHandler, requireAuth } from '../middleware/auth.js';
 
 const router = Router();
@@ -50,6 +52,7 @@ router.get(
   '/search',
   asyncHandler(async (req, res) => {
     const { q = '', type = 'products', maxPrice, sort = 'cercano' } = req.query;
+    const origin = originFrom(req.query);
     const query = String(q).trim();
     const rx = query ? new RegExp(escapeRegex(query), 'i') : null;
 
@@ -74,9 +77,9 @@ router.get(
         map.set(String(b._id), b)
       );
       return res.json({
-        businesses: [...map.values()].sort(
-          (a, b) => a.distanceKm - b.distanceKm
-        ),
+        businesses: [...map.values()]
+          .map((business) => businessJSON(business, origin))
+          .sort(byDistance),
       });
     }
 
@@ -92,16 +95,62 @@ router.get(
         products = products.filter((product) => fromPrice(product) <= maximum);
       }
     }
+    const results = products.map((product) => {
+      const json = product.toJSON();
+      json.business = businessJSON(product.business, origin);
+      return json;
+    });
     if (sort === 'barato') {
-      products.sort((a, b) => fromPrice(a) - fromPrice(b));
+      results.sort((a, b) => fromPrice(a) - fromPrice(b));
     } else if (sort === 'caro') {
-      products.sort((a, b) => fromPrice(b) - fromPrice(a));
+      results.sort((a, b) => fromPrice(b) - fromPrice(a));
     } else {
-      products.sort(
-        (a, b) => a.business.distanceKm - b.business.distanceKm
-      );
+      results.sort((a, b) => byDistance(a.business, b.business));
     }
-    res.json({ products });
+    res.json({ products: results });
+  })
+);
+
+/**
+ * GET /api/products/popular — "Lo más pedido" con pedidos reales de los
+ * últimos 60 días (sin rechazados ni cancelados). Lista vacía si no hay datos.
+ */
+router.get(
+  '/popular',
+  asyncHandler(async (_req, res) => {
+    const since = new Date(Date.now() - 60 * 24 * 3600 * 1000);
+    const rows = await Order.aggregate([
+      {
+        $match: {
+          createdAt: { $gte: since },
+          status: { $nin: ['rechazado', 'cancelado'] },
+        },
+      },
+      { $unwind: '$items' },
+      { $group: { _id: '$items.product', name: { $first: '$items.name' }, count: { $sum: '$items.qty' } } },
+    ]);
+    // Solo productos que todavía se pueden pedir; se agrupan por nombre (el
+    // mismo producto puede venderse en varios negocios).
+    const active = await Product.find({
+      _id: { $in: rows.map((row) => row._id) },
+      active: true,
+    }).select('_id name');
+    const names = new Map<string, string>(
+      active.map((product) => [String(product._id), String(product.name)])
+    );
+    const totals = new Map<string, { name: string; count: number }>();
+    rows.forEach((row) => {
+      const name = names.get(String(row._id));
+      if (!name) return;
+      const key = name.toLowerCase();
+      const entry = totals.get(key) || { name, count: 0 };
+      entry.count += row.count;
+      totals.set(key, entry);
+    });
+    const popular = [...totals.values()]
+      .sort((x, y) => y.count - x.count || x.name.localeCompare(y.name, 'es'))
+      .slice(0, 6);
+    res.json({ popular });
   })
 );
 
