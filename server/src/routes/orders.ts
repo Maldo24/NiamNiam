@@ -8,6 +8,7 @@ import { asyncHandler, requireAuth, requireRole } from '../middleware/auth.js';
 import { cleanPhone } from '../services/util.js';
 import {
   ACTIVE_STATUSES,
+  EXPIRE_H,
   dayCheck,
   slotsFor,
 } from '../services/rules.js';
@@ -198,7 +199,7 @@ router.post(
       status: 'pendiente',
       pickupLocation,
       deliveryAddress,
-      expiresAt: new Date(Date.now() + 24 * 3600 * 1000),
+      expiresAt: new Date(Date.now() + EXPIRE_H * 3600 * 1000),
       seenBySeller: false,
       seenByClient: true,
     });

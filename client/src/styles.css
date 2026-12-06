@@ -35,7 +35,7 @@
   color-scheme: light;
 }
 * { box-sizing: border-box; }
-html, body { height: 100%; }
+html, body, #root { height: 100%; }
 body { margin: 0; background: var(--stage); color: var(--texto); font: var(--t-cuerpo); -webkit-font-smoothing: antialiased; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -79,7 +79,7 @@ button { cursor: pointer; }
   .panel { position: fixed; inset: 0 auto 0 0; width: min(320px, 88vw); z-index: 50; transform: translateX(-105%); transition: transform .25s; box-shadow: var(--sombra); padding-top: env(safe-area-inset-top, 0px); }
   .panel.open { transform: none; }
   .panel-close { display: block; border: 0; background: var(--caramelo); width: 36px; height: 36px; border-radius: 50%; }
-  .stage { padding: 0; display: block; }
+  .stage { padding: 0; display: block; height: 100%; }
   .phone { width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
   .statusbar { display: none; }
   .panel-open { display: block; position: fixed; z-index: 40; right: 0; top: 38%; border: 0; background: var(--texto); color: #fff; font-size: 11px; font-weight: 700; padding: 10px 6px; border-radius: 10px 0 0 10px; opacity: .7; writing-mode: vertical-rl; transform: rotate(180deg); border-radius: 0 10px 10px 0; }

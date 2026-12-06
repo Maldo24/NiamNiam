@@ -122,23 +122,114 @@ Ejecutados desde la raíz (`NiamNiam/`):
 | `npm run dev`       | Levanta API y cliente a la vez con recarga en caliente.          |
 | `npm run seed`      | Reinicia la base con los datos de demostración.                  |
 | `npm run typecheck` | Verifica tipos de servidor y cliente.                            |
-| `npm run build`     | Compila el cliente para producción (`client/dist`).              |
-| `npm start`         | Inicia solo el servidor (sin modo watch).                        |
+| `npm run build`     | Compila servidor (`server/dist`) y cliente (`client/dist`).      |
+| `npm start`         | Inicia el servidor compilado (`node server/dist/index.js`).      |
 | `npm run preview`   | Sirve la compilación del cliente localmente.                     |
 
 Scripts por paquete:
 
 ```bash
 npm run dev -w server        # API con tsx watch
-npm run start -w server      # API sin watch
+npm run build -w server      # compila a server/dist
+npm run start -w server      # API compilada (requiere build)
+npm run start:tsx -w server  # API sin compilar, con tsx
 npm run seed -w server       # seed
 npm run typecheck -w server
 
 npm run dev -w client        # Vite
-npm run build -w client      # tsc + vite build
+npm run build -w client      # tsc + vite build + dist/404.html
 npm run typecheck -w client
 npm run preview -w client
 ```
+
+---
+
+## Despliegue: API en Render y cliente en GitHub Pages
+
+| Parte   | Dónde        | URL de ejemplo                                   |
+| ------- | ------------ | ------------------------------------------------ |
+| API     | Render       | `https://namnam-api.onrender.com/api/health`     |
+| Cliente | GitHub Pages | `https://thearrick.github.io/NiamNiam/`          |
+| Base    | MongoDB Atlas | la misma que usas en desarrollo u otra nueva    |
+
+El repositorio ya trae lo necesario: `render.yaml` (Render) y
+`.github/workflows/deploy-pages.yml` (GitHub Pages). Sigue los pasos en este orden.
+
+### 1. MongoDB Atlas
+
+1. En **Network Access**, agrega `0.0.0.0/0`. Render no tiene una IP fija, así que sin
+   esto la API no podrá conectarse.
+2. Ten a mano la cadena de conexión con el nombre de la base (`.../namnam?retryWrites=true&w=majority`).
+3. Si la base está vacía, carga los datos demo desde tu computadora con `npm run seed`
+   (usa la `MONGODB_URI` de `server/.env`).
+
+### 2. API en Render
+
+1. Sube los cambios a GitHub (`git push`).
+2. En <https://dashboard.render.com>: **New → Blueprint** y elige el repositorio. Render lee
+   `render.yaml` y crea el servicio `namnam-api` (plan gratuito).
+3. Te pedirá dos variables:
+   - `MONGODB_URI`: la cadena de Atlas.
+   - `CLIENT_ORIGIN`: `https://thearrick.github.io` (solo el origen, **sin** `/NiamNiam/`).
+     Para varios orígenes, sepáralos con comas.
+4. `JWT_SECRET` se genera solo. `NODE_ENV=production` hace que el servidor se niegue a
+   arrancar si falta alguna variable obligatoria.
+5. Cuando termine, abre `https://<tu-servicio>.onrender.com/api/health`: debe responder
+   `"database":"connected"`.
+
+Si prefieres crearlo a mano (**New → Web Service**) en vez de con Blueprint:
+
+| Campo             | Valor                                              |
+| ----------------- | -------------------------------------------------- |
+| Build Command     | `npm ci --include=dev && npm run build -w server`  |
+| Start Command     | `npm run start -w server`                          |
+| Health Check Path | `/api/health`                                      |
+| Variables         | `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `CLIENT_ORIGIN` |
+
+> El plan gratuito de Render se duerme tras 15 minutos sin uso: la primera petición
+> después de eso tarda alrededor de un minuto. Antes de una demo, abre `/api/health`
+> para despertarlo.
+
+### 3. Cliente en GitHub Pages
+
+1. En GitHub → **Settings → Pages → Build and deployment → Source**: elige
+   **GitHub Actions**.
+2. En **Settings → Secrets and variables → Actions → Variables → New repository variable**:
+   - `VITE_API_URL` = `https://<tu-servicio>.onrender.com` (sin `/api`).
+3. Haz `git push` a `master` (o ejecuta el workflow a mano en la pestaña **Actions**).
+   El workflow compila con `VITE_BASE=/<nombre-del-repo>/` y publica `client/dist`.
+4. Abre `https://thearrick.github.io/NiamNiam/`.
+
+Cómo funciona:
+
+- `VITE_BASE` define la ruta base de los archivos y de React Router (`/NiamNiam/`).
+- El build copia `index.html` a `404.html`, así que recargar o abrir un enlace directo
+  (por ejemplo `/NiamNiam/pedidos`) sigue funcionando en Pages.
+- `VITE_API_URL` queda fijado en el build: si cambias la URL de Render, vuelve a ejecutar
+  el workflow.
+
+### Probar el build de producción en tu computadora
+
+```powershell
+npm run build -w server
+$env:NODE_ENV='production'; $env:PORT='4100'; npm run start -w server
+```
+
+En otra terminal:
+
+```powershell
+$env:VITE_BASE='/NiamNiam/'; $env:VITE_API_URL='http://localhost:4100'; npm run build -w client
+npm run preview -w client -- --port 4173
+```
+
+Luego abre <http://localhost:4173/NiamNiam/>. (En Git Bash usa `MSYS_NO_PATHCONV=1`
+delante de los comandos; si no, convierte `/NiamNiam/` en una ruta de Windows.)
+
+### Antes de una demo
+
+Los pedidos de ejemplo tienen fechas relativas al día en que corriste el seed y las
+solicitudes pendientes vencen a las 24 horas. Vuelve a ejecutar `npm run seed` el día
+de la presentación para tener pedidos pendientes y fechas cercanas.
 
 ---
 
@@ -169,6 +260,9 @@ NiamNiam/
 │       ├── routes/              # auth, businesses, products, orders
 │       ├── services/            # Reglas de fechas, stock y utilidades
 │       └── seed/                # Datos demo (raw.json + index.ts)
+├── .github/workflows/
+│   └── deploy-pages.yml         # Publica el cliente en GitHub Pages
+├── render.yaml                  # Blueprint de la API en Render
 ├── package.json                 # Workspaces y scripts raíz
 └── server/.env.example
 ```
@@ -338,11 +432,16 @@ sección del otro, se le redirige a su pantalla correspondiente.
 ## Notas de desarrollo
 
 - **TypeScript**: cliente y servidor usan `strict: false` para facilitar la migración desde el
-  prototipo; el servidor usa `NodeNext` y extensiones `.js` en los imports. El servidor no se
-  compila: se ejecuta directamente con `tsx` (también en `npm start`).
+  prototipo; el servidor usa `NodeNext` y extensiones `.js` en los imports. En desarrollo
+  corre con `tsx`; para producción se compila a `server/dist` (`npm run build -w server`).
 - **Variables del cliente**: por defecto usa rutas relativas `/api` (proxy de Vite). Para apuntar
-  a otro backend, define `VITE_API_URL` al compilar/levantar el cliente.
-- **CORS**: el servidor permite `CLIENT_ORIGIN` y cualquier `http://localhost:<puerto>`.
+  a otro backend, define `VITE_API_URL` al compilar/levantar el cliente. `VITE_BASE` define la
+  ruta base (`/NiamNiam/` en GitHub Pages).
+- **CORS**: el servidor permite los orígenes de `CLIENT_ORIGIN` (separados por coma) y cualquier
+  `http://localhost:<puerto>`.
+- **Cuentas demo**: `SHOW_DEMO_ACCOUNTS=false` desactiva `GET /api/auth/demo-accounts`. Los
+  botones de la pantalla de login tienen las cuentas escritas en el cliente, así que quítalos
+  también si el despliegue no es una demo.
 - **JWT**: cambia `JWT_SECRET` en producción por una clave larga y privada.
 - **Imágenes**: el prototipo usa ilustraciones SVG propias (`client/src/lib/art.ts`); no hay
   subida de archivos.
@@ -373,11 +472,10 @@ Funcional de punta a punta: registro/login, exploración, carrito, disponibilida
 hora, creación de pedidos, panel del vendedor (aceptar, rechazar, listo, entregado), catálogo,
 stock, sucursales, horarios y notificaciones.
 
-Pendiente para producción:
+Listo para desplegar como demo: API en Render y cliente en GitHub Pages (ver
+[Despliegue](#despliegue-api-en-render-y-cliente-en-github-pages)).
 
-- Pegar la cadena real de MongoDB Atlas en `server/.env`.
-- Definir un `JWT_SECRET` seguro.
-- Desactivar `GET /api/auth/demo-accounts` (expone las credenciales demo sin autenticación) y no
-  ejecutar el seed sobre la base de producción.
-- Configurar un servicio de despliegue para cliente y servidor. Express no sirve `client/dist`,
-  así que el cliente se despliega por separado (definiendo `VITE_API_URL` y `CLIENT_ORIGIN`).
+Si algún día deja de ser una demo:
+
+- Usar una base de Atlas propia para producción y no ejecutar el seed sobre ella.
+- Poner `SHOW_DEMO_ACCOUNTS=false` y quitar los botones de cuentas demo del login.

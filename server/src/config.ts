@@ -1,5 +1,6 @@
 import 'dotenv/config';
 
+export const IS_PROD = process.env.NODE_ENV === 'production';
 export const PORT = Number(process.env.PORT || 4000);
 export const MONGODB_URI =
   process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/namnam';
@@ -7,6 +8,17 @@ export const JWT_SECRET =
   process.env.JWT_SECRET || 'namnam-dev-secret-change-me';
 export const JWT_EXPIRES = process.env.JWT_EXPIRES || '30d';
 export const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
+
+// Orígenes permitidos por CORS. CLIENT_ORIGIN acepta varios separados por coma,
+// por ejemplo: https://usuario.github.io,http://localhost:5173
+// (solo el origen: protocolo + dominio, sin la ruta /NiamNiam/).
+export const CLIENT_ORIGINS = CLIENT_ORIGIN.split(',')
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
+// Muestra las cuentas demo en GET /api/auth/demo-accounts. Ponlo en false si
+// el despliegue no es una demostración.
+export const SHOW_DEMO_ACCOUNTS = process.env.SHOW_DEMO_ACCOUNTS !== 'false';
 
 export const RUBROS = [
   'Repostería',

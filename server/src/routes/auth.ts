@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import jwt from 'jsonwebtoken';
-import { JWT_EXPIRES, JWT_SECRET } from '../config.js';
+import { JWT_EXPIRES, JWT_SECRET, SHOW_DEMO_ACCOUNTS } from '../config.js';
 import { User } from '../models/User.js';
 import { Business } from '../models/Business.js';
 import { asyncHandler, requireAuth } from '../middleware/auth.js';
@@ -222,6 +222,9 @@ router.delete(
 );
 
 router.get('/demo-accounts', (_req, res) => {
+  if (!SHOW_DEMO_ACCOUNTS) {
+    return res.status(404).json({ error: 'Ruta no encontrada.' });
+  }
   res.json({
     client: {
       email: 'mayra@correo.com',

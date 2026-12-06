@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
-import { CLIENT_ORIGIN, RUBROS, ZONAS, CATEGORIAS, ALERGENOS, MOTIVOS } from './config.js';
+import { CLIENT_ORIGINS, RUBROS, ZONAS, CATEGORIAS, ALERGENOS, MOTIVOS } from './config.js';
 import authRoutes from './routes/auth.js';
 import businessRoutes from './routes/businesses.js';
 import productRoutes from './routes/products.js';
@@ -12,10 +12,11 @@ export const app = express();
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || origin === CLIENT_ORIGIN || /^http:\/\/localhost:\d+$/.test(origin)) {
+      if (!origin || CLIENT_ORIGINS.includes(origin) || /^http:\/\/localhost:\d+$/.test(origin)) {
         return callback(null, true);
       }
-      return callback(new Error('Origen no permitido por CORS.'));
+      // Sin cabeceras CORS: el navegador bloquea la respuesta para ese origen.
+      return callback(null, false);
     },
   })
 );
