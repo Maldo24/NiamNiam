@@ -7,6 +7,7 @@ import businessRoutes from './routes/businesses.js';
 import productRoutes from './routes/products.js';
 import orderRoutes from './routes/orders.js';
 import { tidyBody } from './middleware/tidy.js';
+import imageRoutes from './routes/images.js';
 
 export const app = express();
 
@@ -21,7 +22,8 @@ app.use(
     },
   })
 );
-app.use(express.json({ limit: '1mb' }));
+// 2 MB: alcanza para una foto ya achicada en base64.
+app.use(express.json({ limit: '2mb' }));
 app.use(tidyBody);
 
 app.get('/api/health', (_req, res) => {
@@ -46,6 +48,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/businesses', businessRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/orders', orderRoutes);
+app.use('/api/images', imageRoutes);
 
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'Ruta no encontrada.' });

@@ -2,7 +2,7 @@ const TOKEN_KEY = 'namnam.token';
 // URL del servidor en producción, por ejemplo https://namnam-api.onrender.com
 // (sin /api al final; si se incluye, lo quitamos). En local queda vacío y se
 // usa el proxy de Vite.
-const API_BASE = (import.meta.env.VITE_API_URL || '')
+export const API_BASE = (import.meta.env.VITE_API_URL || '')
   .replace(/\/+$/, '')
   .replace(/\/api$/, '');
 

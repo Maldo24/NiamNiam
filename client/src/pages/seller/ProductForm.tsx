@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Art } from '../../components/Art';
+import { PhotoInput } from '../../components/PhotoInput';
 import { Header } from '../../components/Chrome';
 import { Icon } from '../../components/Icon';
 import { Empty, ErrorBanner, Field, Sheet, Stepper } from '../../components/UI';
@@ -16,6 +17,7 @@ type SizeForm = { label: string; price: string };
 
 const emptyForm = () => ({
   art: '',
+  photo: '',
   category: '',
   name: '',
   description: '',
@@ -53,6 +55,7 @@ export function ProductForm() {
       if (!product || initFor === product.id) return;
       setForm({
         art: product.art || '',
+        photo: product.photo || '',
         category: product.category || '',
         name: product.name || '',
         description: product.description || '',
@@ -141,7 +144,7 @@ export function ProductForm() {
 
   const validate = () => {
     const next: Record<string, string> = {};
-    if (!form.art) next.art = 'Elige una foto para tu producto.';
+    if (!form.art && !form.photo) next.art = 'Sube una foto o elige una ilustración.';
     if (!form.category.trim()) {
       next.category = 'Elige o crea una categoría.';
     }
@@ -175,7 +178,8 @@ export function ProductForm() {
       return;
     }
     const payload = {
-      art: form.art,
+      art: form.art || 'default',
+      photo: form.photo,
       category: form.category.trim(),
       name: form.name.trim(),
       description: form.description.trim(),
@@ -266,52 +270,27 @@ export function ProductForm() {
         ) : null}
 
         <Field label="Foto del producto" error={errors.art}>
-          <div className="row" style={{ gap: 14 }}>
-            <button
-              type="button"
-              className="ph"
-              onClick={() => setSheet('art')}
-              style={{
-                width: 96,
-                height: 96,
-                borderRadius: 12,
-                overflow: 'hidden',
-                border: `2px dashed ${
-                  errors.art ? 'var(--error)' : 'var(--borde-fuerte)'
-                }`,
-                background: 'var(--blanco)',
-                display: 'grid',
-                placeItems: 'center',
-                padding: 0,
-                flex: 'none',
-              }}
-              aria-label={form.art ? 'Cambiar foto' : 'Elegir foto'}
-            >
-              {form.art ? (
-                <Art kind={form.art} />
-              ) : (
-                <span
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    fontSize: 13,
-                    fontWeight: 600,
-                    color: 'var(--texto-2)',
-                    gap: 4,
-                  }}
-                >
-                  <Icon name="camera" />
-                  Elegir foto
-                </span>
-              )}
-            </button>
-            <p className="muted">
-              {form.art
-                ? 'Toca la foto para cambiarla.'
-                : 'Una foto clara ayuda al cliente a decidir.'}
-            </p>
-          </div>
+          <PhotoInput
+            value={form.photo}
+            onChange={(id) => set('photo', id)}
+            fallback={form.art || 'default'}
+            label="foto"
+          />
+          <button
+            type="button"
+            className="btn btn-g"
+            style={{ alignSelf: 'flex-start' }}
+            onClick={() => setSheet('art')}
+          >
+            <span className="art-mini" aria-hidden="true">
+              <Art kind={form.art || 'default'} />
+            </span>
+            {form.art ? 'Cambiar ilustración' : 'Elegir ilustración'}
+          </button>
+          <p className="hint">
+            <Icon name="info" />
+            <span>La ilustración se muestra cuando no hay foto o mientras carga.</span>
+          </p>
         </Field>
 
         <Field
@@ -575,9 +554,9 @@ export function ProductForm() {
       </div>
 
       {sheet === 'art' ? (
-        <Sheet title="Elige una foto" onClose={() => setSheet(null)}>
+        <Sheet title="Elige una ilustración" onClose={() => setSheet(null)}>
           <p className="muted">
-            Por ahora usamos ilustraciones. Elige la que mejor represente tu
+            Se muestra si no subes una foto. Elige la que mejor represente tu
             producto.
           </p>
           <div className="art-picker">
@@ -590,7 +569,7 @@ export function ProductForm() {
                   set('art', kind);
                   setSheet(null);
                 }}
-                aria-label={`Foto ${kind}`}
+                aria-label={`Ilustración ${kind}`}
                 aria-pressed={form.art === kind}
               >
                 <Art kind={kind} />

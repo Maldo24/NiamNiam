@@ -38,6 +38,8 @@ const businessSchema = new mongoose.Schema(
     // Coordenadas reales (Fase 3). Si faltan, se calculan desde el pin.
     geo: { lat: { type: Number }, lng: { type: Number } },
     art: { type: String, default: 'default' },
+    // Foto de portada (id en la colección images).
+    photo: { type: String, default: '' },
     week: {
       type: mongoose.Schema.Types.Mixed,
       default: {

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Art } from '../../components/Art';
+import { PhotoInput } from '../../components/PhotoInput';
 import { Header, TabBar } from '../../components/Chrome';
 import { Icon } from '../../components/Icon';
 import { Empty, ErrorBanner, Field, Sheet } from '../../components/UI';
@@ -84,15 +85,25 @@ export function SellerProfile() {
     }
   };
 
+  // La portada se guarda apenas se sube (no hay botón Guardar en esta hoja).
+  const changePhoto = async (id: string) => {
+    try {
+      await api(`/businesses/${business.id}`, { method: 'PATCH', body: { photo: id } });
+      reload();
+    } catch (err: any) {
+      toast(err.message || 'No pudimos guardar la foto.', { kind: 'error' });
+    }
+  };
+
   const changeArt = async (kind: string) => {
     try {
       await api(`/businesses/${business.id}`, {
         method: 'PATCH',
-        body: { art: kind },
+        body: { art: kind, photo: '' },
       });
       reload();
       setSheet(null);
-      toast('Cambiaste la foto de tu negocio.');
+      toast('Ahora tu negocio muestra la ilustración.');
     } catch (err: any) {
       toast(err.message || 'No pudimos cambiar la foto.', { kind: 'error' });
     }
@@ -161,7 +172,7 @@ export function SellerProfile() {
           aria-label="Cambiar foto del negocio"
           onClick={() => setSheet('art')}
         >
-          <Art kind={business.art} />
+          <Art kind={business.art} photo={business.photo} alt={business.name} />
           <span className="photo-btn">
             <Icon name="camera" />
             Cambiar foto
@@ -335,6 +346,14 @@ export function SellerProfile() {
           <p className="muted">
             Es lo primero que ven los clientes en el inicio y en tu catálogo.
           </p>
+          <PhotoInput
+            value={business.photo || ''}
+            onChange={changePhoto}
+            fallback={business.art}
+            label="foto del negocio"
+            aspect="16 / 9"
+          />
+          <p className="lbl">O usa una ilustración</p>
           <div className="art-picker">
             {ART_KINDS.map((kind) => (
               <button
@@ -342,7 +361,7 @@ export function SellerProfile() {
                 className={`art-opt ${business.art === kind ? 'on' : ''}`}
                 key={kind}
                 onClick={() => changeArt(kind)}
-                aria-label={`Foto ${kind}`}
+                aria-label={`Ilustración ${kind}`}
                 aria-pressed={business.art === kind}
               >
                 <Art kind={kind} />

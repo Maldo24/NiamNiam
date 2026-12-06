@@ -15,6 +15,7 @@ import {
 } from '../services/rules.js';
 import { cleanPhone, uniqueSlug } from '../services/util.js';
 import { businessJSON, byDistance, cleanGeo, originFrom } from '../services/geo.js';
+import { cleanImageId, releaseImage } from './images.js';
 
 const router = Router();
 
@@ -186,6 +187,13 @@ router.patch(
     if (Array.isArray(body.pin)) business.pin = body.pin;
     if (body.geo !== undefined) business.geo = cleanGeo(body.geo);
     if (body.art !== undefined) business.art = body.art;
+    if (body.photo !== undefined) {
+      const next = cleanImageId(body.photo);
+      if (business.photo && business.photo !== next) {
+        await releaseImage(business.photo, req.user._id);
+      }
+      business.photo = next;
+    }
     if (body.week && typeof body.week === 'object') business.week = body.week;
     if (Array.isArray(body.exceptions)) {
       business.exceptions = body.exceptions

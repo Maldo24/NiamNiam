@@ -33,6 +33,8 @@ const productSchema = new mongoose.Schema(
     dailyStock: { type: Number, default: 0, min: 0 },
     allergens: { type: [String], default: [] },
     art: { type: String, default: 'default' },
+    // Foto real (id en la colección images). Si falta, se muestra la ilustración.
+    photo: { type: String, default: '' },
     recommended: { type: Boolean, default: false },
     active: { type: Boolean, default: true },
   },

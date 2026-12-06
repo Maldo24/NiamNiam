@@ -49,6 +49,8 @@ export interface Business {
   /** Coordenadas reales (mapa de OpenStreetMap). */
   geo?: { lat: number; lng: number } | null;
   art: string;
+  /** Foto real (id de imagen). Vacío si solo hay ilustración. */
+  photo?: string;
   week: Week;
   exceptions: Exception[];
   locations: Location[];
@@ -73,6 +75,8 @@ export interface Product {
   dailyStock: number;
   allergens: string[];
   art: string;
+  /** Foto real (id de imagen). Vacío si solo hay ilustración. */
+  photo?: string;
   recommended: boolean;
   active: boolean;
 }

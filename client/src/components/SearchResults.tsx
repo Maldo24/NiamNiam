@@ -161,7 +161,7 @@ export function SearchResults({
                         className="ph"
                         style={{ width: 84, height: 84, borderRadius: 12, overflow: 'hidden', flex: 'none' }}
                       >
-                        <Art kind={product.art} />
+                        <Art kind={product.art} photo={product.photo} alt={product.name} />
                       </span>
                       <span className="grow stack" style={{ gap: 2 }}>
                         <b>{product.name}</b>
@@ -210,7 +210,7 @@ export function SearchResults({
                       className="ph"
                       style={{ width: 64, height: 64, borderRadius: 12, overflow: 'hidden', flex: 'none' }}
                     >
-                      <Art kind={business.art} />
+                      <Art kind={business.art} photo={business.photo} alt={business.name} />
                     </span>
                     <span className="grow">
                       <b>{business.name}</b>

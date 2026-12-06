@@ -156,7 +156,7 @@ export function BusinessPage() {
                     style={{ minWidth: 250 }}
                   >
                     <div className="ph">
-                      <Art kind={product.art} />
+                      <Art kind={product.art} photo={product.photo} alt={product.name} />
                     </div>
                     <div className="between" style={{ padding: '10px 12px' }}>
                       <span className="stack" style={{ gap: 0, textAlign: 'left' }}>

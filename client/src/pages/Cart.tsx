@@ -195,7 +195,7 @@ export function CartPage() {
                   flex: 'none',
                 }}
               >
-                <Art kind={item.art} />
+                <Art kind={item.art} photo={item.photo} alt={item.name} />
               </span>
               <span className="grow stack" style={{ gap: 2 }}>
                 <b>{item.name}</b>

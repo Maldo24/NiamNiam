@@ -5,6 +5,7 @@ import { Product } from '../models/Product.js';
 import { Order } from '../models/Order.js';
 import { businessJSON, byDistance, originFrom } from '../services/geo.js';
 import { asyncHandler, requireAuth } from '../middleware/auth.js';
+import { cleanImageId, releaseImage } from './images.js';
 
 const router = Router();
 const isObjectId = (id) => mongoose.Types.ObjectId.isValid(id);
@@ -44,6 +45,7 @@ function productFields(body) {
     dailyStock: ready ? Math.max(0, Number(body.dailyStock) || 0) : 0,
     allergens: Array.isArray(body.allergens) ? body.allergens.map(String) : [],
     art: body.art || 'default',
+    photo: cleanImageId(body.photo),
     recommended: Boolean(body.recommended),
   };
 }
@@ -226,8 +228,12 @@ router.patch(
         .status(400)
         .json({ error: 'Elige si está listo en tienda, por encargo o ambos.' });
     }
+    const previousPhoto = product.photo;
     Object.assign(product, fields);
     await product.save();
+    if (previousPhoto && previousPhoto !== product.photo) {
+      await releaseImage(previousPhoto, req.user._id);
+    }
     res.json({ product });
   })
 );

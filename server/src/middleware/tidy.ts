@@ -1,8 +1,8 @@
 // Limpia los espacios de todo lo que escribe la persona antes de guardarlo:
 // quita espacios al inicio y al final, junta espacios repetidos y deja como
 // máximo una línea en blanco seguida en textos largos (notas, descripciones).
-// Las contraseñas nunca se tocan.
-const SKIP = /password/i;
+// Las contraseñas y las fotos (data) nunca se tocan.
+const SKIP = /password|^data$/i;
 
 export function tidyText(value: string) {
   return value
