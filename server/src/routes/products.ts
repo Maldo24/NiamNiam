@@ -6,6 +6,7 @@ import { Order } from '../models/Order.js';
 import { businessJSON, byDistance, originFrom } from '../services/geo.js';
 import { asyncHandler, requireAuth } from '../middleware/auth.js';
 import { cleanImageId, releaseImage } from './images.js';
+import { visibleBusinessIds } from '../services/visibility.js';
 
 const router = Router();
 const isObjectId = (id) => mongoose.Types.ObjectId.isValid(id);
@@ -55,6 +56,7 @@ router.get(
   asyncHandler(async (req, res) => {
     const { q = '', type = 'products', maxPrice, sort = 'cercano' } = req.query;
     const origin = originFrom(req.query);
+    const visible = await visibleBusinessIds();
     const query = String(q).trim();
     const rx = query ? new RegExp(escapeRegex(query), 'i') : null;
 
@@ -75,9 +77,9 @@ router.get(
         viaProducts = await Business.find({ _id: { $in: ids } });
       }
       const map = new Map();
-      [...direct, ...viaProducts].forEach((b) =>
-        map.set(String(b._id), b)
-      );
+      [...direct, ...viaProducts]
+        .filter((b) => visible.has(String(b._id)))
+        .forEach((b) => map.set(String(b._id), b));
       return res.json({
         businesses: [...map.values()]
           .map((business) => businessJSON(business, origin))
@@ -90,7 +92,9 @@ router.get(
       filter.$or = [{ name: rx }, { category: rx }, { description: rx }];
     }
     let products = await Product.find(filter).populate('business');
-    products = products.filter((product) => product.business);
+    products = products.filter(
+      (product) => product.business && visible.has(String(product.business._id))
+    );
     if (maxPrice) {
       const maximum = Number(maxPrice);
       if (Number.isFinite(maximum)) {
@@ -133,9 +137,11 @@ router.get(
     ]);
     // Solo productos que todavía se pueden pedir; se agrupan por nombre (el
     // mismo producto puede venderse en varios negocios).
+    const visible = await visibleBusinessIds();
     const active = await Product.find({
       _id: { $in: rows.map((row) => row._id) },
       active: true,
+      business: { $in: [...visible] },
     }).select('_id name');
     const names = new Map<string, string>(
       active.map((product) => [String(product._id), String(product.name)])

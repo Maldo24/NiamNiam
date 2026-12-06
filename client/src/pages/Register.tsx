@@ -285,6 +285,15 @@ export function Register() {
             Después podrás configurar tu ubicación, horario y catálogo.
           </p>
         ) : null}
+        <p className="hint">
+          <Icon name="info" />
+          <span>
+            Al crear tu cuenta, el negocio al que le pidas verá tu nombre y tu WhatsApp.{' '}
+            <Link className="link" to="/privacidad">
+              Cómo usamos tus datos
+            </Link>
+          </span>
+        </p>
         <div className="footer" style={{ margin: 'auto -16px -16px' }}>
           <button
             type="button"

@@ -176,6 +176,11 @@ export function Login() {
             Crear cuenta
           </Link>
         </p>
+        <p className="muted" style={{ textAlign: 'center', margin: 0 }}>
+          <Link className="link" to="/privacidad">
+            Cómo usamos tus datos
+          </Link>
+        </p>
       </div>
     </div>
   );

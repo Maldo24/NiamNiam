@@ -616,3 +616,20 @@ a.chip { cursor: pointer; }
 .photo-remove { align-self: flex-start; }
 .art-mini { width: 28px; height: 28px; border-radius: 6px; overflow: hidden; flex: none; display: inline-block; }
 .photo-drop:not(.has-photo) { aspect-ratio: auto !important; min-height: 150px; }
+
+/* ---------- Estado del negocio (vendedor) ---------- */
+.setup { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; animation: fade .2s ease-out; }
+.setup-todo { background: var(--aviso-bg); border: 1px solid var(--aviso-borde); }
+.setup-ok { background: var(--exito-bg); border: 1px solid #BFE3C8; }
+.setup-h { display: flex; gap: 10px; align-items: flex-start; }
+.setup-h > svg { width: 24px; height: 24px; flex: none; margin-top: 1px; }
+.setup-todo .setup-h > svg { color: var(--aviso); }
+.setup-ok .setup-h > svg { color: var(--exito); }
+.setup-h .grow { display: flex; flex-direction: column; gap: 2px; }
+.setup-h span { font: var(--t-sec); color: var(--texto-2); }
+.setup-bar { height: 8px; border-radius: 999px; background: rgba(0,0,0,.08); overflow: hidden; }
+.setup-bar span { display: block; height: 100%; background: var(--canela); border-radius: 999px; transition: width .4s cubic-bezier(.2,.8,.2,1); }
+.setup-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--borde-fuerte); flex: none; }
+.setup-done b { text-decoration: none; color: var(--texto-2); }
+.prose ul { margin: 0; padding-left: 22px; display: grid; gap: 6px; font: var(--t-cuerpo); }
+.prose .h-sec { margin-top: 4px; }

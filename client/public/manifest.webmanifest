@@ -1,0 +1,14 @@
+{
+  "name": "Ñam Ñam",
+  "short_name": "Ñam Ñam",
+  "description": "Pide postres y comida a negocios de Cochabamba y coordina por WhatsApp.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFBF6",
+  "theme_color": "#8A3B12",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

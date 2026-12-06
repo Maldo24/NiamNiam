@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { BellButton, Header, TabBar } from '../../components/Chrome';
 import { Icon } from '../../components/Icon';
 import { OrderCard } from '../../components/OrderCard';
+import { SellerSetup } from '../../components/SellerSetup';
 import { Empty } from '../../components/UI';
 import { activeStatus, todayIso } from '../../lib/format';
 import { useFetch } from '../../lib/useFetch';
@@ -11,6 +12,7 @@ const TABS = ['Pendientes', 'Por entregar', 'Historial'] as const;
 
 export function SellerOrders() {
   const { data, loading, error, reload } = useFetch('/orders/incoming');
+  const mine = useFetch('/businesses/mine');
   const [tab, setTab] = useState<(typeof TABS)[number]>('Pendientes');
   const orders = data?.orders || [];
 
@@ -86,6 +88,7 @@ export function SellerOrders() {
         ))}
       </div>
       <div className="content">
+        <SellerSetup business={mine.data?.business} visibility={mine.data?.visibility} />
         {tab === 'Pendientes' && today ? (
           <div className="alert alert-i" role="status">
             <Icon name="cal" />

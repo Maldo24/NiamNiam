@@ -20,6 +20,11 @@ export const CLIENT_ORIGINS = CLIENT_ORIGIN.split(',')
 // el despliegue no es una demostración.
 // Cuentas de prueba: activas en desarrollo; en producción solo si
 // SHOW_DEMO_ACCOUNTS=true.
+// Negocios de ejemplo (seed) en el catálogo público. Ponlo en false al
+// lanzar con negocios reales: los de ejemplo dejan de aparecer (no se borran).
+export const SHOW_DEMO_DATA = process.env.SHOW_DEMO_DATA !== 'false';
+export const DEMO_EMAILS = ['vendedor@namnam.com', 'mayra@correo.com'];
+
 export const SHOW_DEMO_ACCOUNTS = process.env.SHOW_DEMO_ACCOUNTS
   ? process.env.SHOW_DEMO_ACCOUNTS === 'true'
   : !IS_PROD;

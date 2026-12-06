@@ -149,7 +149,7 @@ npm run preview -w client
 | Parte   | Dónde        | URL de ejemplo                                   |
 | ------- | ------------ | ------------------------------------------------ |
 | API     | Render       | `https://namnam-api.onrender.com/api/health`     |
-| Cliente | GitHub Pages | `https://thearrick.github.io/NiamNiam/`          |
+| Cliente | GitHub Pages | `https://maldo24.github.io/NiamNiam/`          |
 | Base    | MongoDB Atlas | la misma que usas en desarrollo u otra nueva    |
 
 El repositorio ya trae lo necesario: `render.yaml` (Render) y
@@ -170,7 +170,7 @@ El repositorio ya trae lo necesario: `render.yaml` (Render) y
    `render.yaml` y crea el servicio `namnam-api` (plan gratuito).
 3. Te pedirá dos variables:
    - `MONGODB_URI`: la cadena de Atlas.
-   - `CLIENT_ORIGIN`: `https://thearrick.github.io` (solo el origen, **sin** `/NiamNiam/`).
+   - `CLIENT_ORIGIN`: `https://maldo24.github.io` (solo el origen, **sin** `/NiamNiam/`).
      Para varios orígenes, sepáralos con comas.
 4. `JWT_SECRET` se genera solo. `NODE_ENV=production` hace que el servidor se niegue a
    arrancar si falta alguna variable obligatoria.
@@ -184,7 +184,7 @@ Si prefieres crearlo a mano (**New → Web Service**) en vez de con Blueprint:
 | Build Command     | `npm ci --include=dev && npm run build -w server`  |
 | Start Command     | `npm run start -w server`                          |
 | Health Check Path | `/api/health`                                      |
-| Variables         | `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `CLIENT_ORIGIN` |
+| Variables         | `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `CLIENT_ORIGIN` (opcionales: `SHOW_DEMO_ACCOUNTS`, `SHOW_DEMO_DATA`) |
 
 > El plan gratuito de Render se duerme tras 15 minutos sin uso: la primera petición
 > después de eso tarda alrededor de un minuto. Antes de una demo, abre `/api/health`
@@ -198,7 +198,7 @@ Si prefieres crearlo a mano (**New → Web Service**) en vez de con Blueprint:
    - `VITE_API_URL` = `https://<tu-servicio>.onrender.com` (sin `/api`).
 3. Haz `git push` a `master` (o ejecuta el workflow a mano en la pestaña **Actions**).
    El workflow compila con `VITE_BASE=/<nombre-del-repo>/` y publica `client/dist`.
-4. Abre `https://thearrick.github.io/NiamNiam/`.
+4. Abre `https://maldo24.github.io/NiamNiam/`.
 
 Cómo funciona:
 
@@ -224,6 +224,25 @@ npm run preview -w client -- --port 4173
 
 Luego abre <http://localhost:4173/NiamNiam/>. (En Git Bash usa `MSYS_NO_PATHCONV=1`
 delante de los comandos; si no, convierte `/NiamNiam/` en una ruta de Windows.)
+
+### Variables opcionales
+
+| Variable             | Por defecto                       | Para qué sirve                                                                 |
+| -------------------- | --------------------------------- | ------------------------------------------------------------------------------ |
+| `SHOW_DEMO_ACCOUNTS` | `true` en local, `false` en producción | Botones "Cuentas de prueba" en el login.                                    |
+| `SHOW_DEMO_DATA`     | `true`                            | Negocios de ejemplo del seed en el catálogo. Ponlo en `false` al lanzar.      |
+| `SEED_WHATSAPP`      | `67455977,60781562`               | Números (8 dígitos) que usa `npm run seed` para negocios y clientes de ejemplo. |
+
+### Lanzamiento con negocios reales
+
+1. Cada negocio se registra como vendedor desde la app (**Crear cuenta → Soy vendedor**).
+2. En su pantalla de pedidos ve qué le falta para aparecer: marcar su local en el mapa y
+   agregar al menos un producto (obligatorios); foto y WhatsApp (recomendados).
+3. Un negocio aparece en el catálogo solo cuando tiene dirección y al menos un producto
+   activo, así nadie entra a un catálogo vacío.
+4. Cuando haya negocios reales, pon `SHOW_DEMO_DATA=false` en Render: los negocios de
+   ejemplo dejan de aparecer (no se borran) y las cuentas demo no se muestran.
+5. **No ejecutes `npm run seed` sobre la base de producción**: borra todos los datos.
 
 ### Antes de una demo
 
@@ -341,11 +360,21 @@ El token se obtiene en `POST /api/auth/login` o `POST /api/auth/register`.
 
 | Método   | Ruta        | Descripción                                   |
 | -------- | ----------- | --------------------------------------------- |
-| `GET`    | `/search`   | Búsqueda de productos (`?q=`).                |
+| `GET`    | `/search`   | Búsqueda (`?q=&type=&sort=&lat=&lng=`).       |
+| `GET`    | `/popular`  | Lo más pedido (pedidos reales, 60 días).      |
 | `GET`    | `/:id`      | Detalle de producto.                          |
 | `POST`   | `/`         | Crea producto (vendedor).                     |
 | `PATCH`  | `/:id`      | Edita producto (vendedor).                    |
 | `DELETE` | `/:id`      | Desactiva producto (soft delete, vendedor).   |
+
+### Fotos — `/api/images`
+
+| Método | Ruta   | Descripción                                                        |
+| ------ | ------ | ------------------------------------------------------------------ |
+| `POST` | `/`    | Sube una foto ya achicada (`{ data: "data:image/webp;base64,…" }`, vendedor). |
+| `GET`  | `/:id` | Devuelve la foto (caché de un año).                                |
+
+Las fotos que nadie usa (subidas y no guardadas) se borran solas a las 24 horas.
 
 ### Pedidos — `/api/orders`
 
@@ -439,12 +468,20 @@ sección del otro, se le redirige a su pantalla correspondiente.
   ruta base (`/NiamNiam/` en GitHub Pages).
 - **CORS**: el servidor permite los orígenes de `CLIENT_ORIGIN` (separados por coma) y cualquier
   `http://localhost:<puerto>`.
-- **Cuentas demo**: `SHOW_DEMO_ACCOUNTS=false` desactiva `GET /api/auth/demo-accounts`. Los
-  botones de la pantalla de login tienen las cuentas escritas en el cliente, así que quítalos
-  también si el despliegue no es una demo.
+- **Cuentas demo**: los botones del login solo aparecen si el servidor responde
+  `GET /api/auth/demo-accounts` (activo en local; en producción solo con
+  `SHOW_DEMO_ACCOUNTS=true`).
+- **Mapa**: OpenStreetMap con Leaflet. La búsqueda de calles usa Nominatim (gratis, para
+  uso moderado: se consulta solo al escribir o mover el mapa).
+- **Distancias**: se calculan en el servidor con las coordenadas del negocio y la ubicación
+  que elige el cliente (`?lat=&lng=`); nunca se guardan.
+- **Seguridad**: límite de intentos en login/registro (10 cada 15 min por IP) y en subida de
+  fotos; cabeceras básicas (`nosniff`, `X-Frame-Options`); espacios de más se limpian en el
+  servidor (salvo contraseñas).
 - **JWT**: cambia `JWT_SECRET` en producción por una clave larga y privada.
-- **Imágenes**: el prototipo usa ilustraciones SVG propias (`client/src/lib/art.ts`); no hay
-  subida de archivos.
+- **Imágenes**: fotos reales guardadas en MongoDB (colección `images`), achicadas en el
+  teléfono a WebP de ~100-200 KB antes de subirlas. Sin foto se muestran las ilustraciones
+  SVG propias (`client/src/lib/art.ts`).
 - **Pagos**: no existe integración de pagos. Todo se coordina por WhatsApp.
 
 ### Problemas comunes
@@ -478,4 +515,4 @@ Listo para desplegar como demo: API en Render y cliente en GitHub Pages (ver
 Si algún día deja de ser una demo:
 
 - Usar una base de Atlas propia para producción y no ejecutar el seed sobre ella.
-- Poner `SHOW_DEMO_ACCOUNTS=false` y quitar los botones de cuentas demo del login.
+- Poner `SHOW_DEMO_DATA=false` (y dejar `SHOW_DEMO_ACCOUNTS` sin definir o en `false`).

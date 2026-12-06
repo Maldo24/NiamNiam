@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { app } from './app.js';
+import { scheduleImageCleanup } from './services/imageCleanup.js';
 import { CLIENT_ORIGINS, IS_PROD, MONGODB_URI, PORT } from './config.js';
 
 async function start() {
@@ -34,6 +35,8 @@ async function start() {
     }
     process.exit(1);
   }
+
+  scheduleImageCleanup();
 
   const server = app.listen(PORT, () => {
     console.log(`✓ API Ñam Ñam escuchando en el puerto ${PORT} (/api)`);

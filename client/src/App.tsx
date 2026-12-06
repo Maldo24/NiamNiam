@@ -11,6 +11,8 @@ import { CartProvider } from './context/CartContext';
 import { LocationProvider } from './context/LocationContext';
 import { ToastProvider, ToastViewport } from './context/ToastContext';
 import { ConnectionBanner } from './components/Connection';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { Privacy } from './pages/Privacy';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
 import { Home } from './pages/Home';
@@ -83,9 +85,11 @@ function Frame() {
           ) : (
             // La clave por ruta vuelve a montar la pantalla con una transición suave.
             <div className="route" key={location.pathname}>
+            <ErrorBoundary>
             <Routes location={location}>
               <Route path="/login" element={<Login />} />
               <Route path="/registro" element={<Register />} />
+              <Route path="/privacidad" element={<Privacy />} />
               <Route element={<Protected />}>
                 <Route element={<Role role="client"><Outlet /></Role>}>
                   <Route index element={<Home />} />
@@ -138,6 +142,7 @@ function Frame() {
               </Route>
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            </ErrorBoundary>
             </div>
           )}
         </div>

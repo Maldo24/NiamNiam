@@ -6,6 +6,13 @@ import { Business } from '../models/Business.js';
 import { asyncHandler, requireAuth } from '../middleware/auth.js';
 import { cleanPhone, slugify, uniqueSlug } from '../services/util.js';
 import { cleanGeo } from '../services/geo.js';
+import { rateLimit } from '../middleware/security.js';
+
+const authLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: 'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.',
+});
 
 const router = Router();
 
@@ -18,6 +25,7 @@ const emailOk = (value) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(value);
 
 router.post(
   '/register',
+  authLimit,
   asyncHandler(async (req, res) => {
     const {
       role,
@@ -96,6 +104,7 @@ router.post(
 
 router.post(
   '/login',
+  authLimit,
   asyncHandler(async (req, res) => {
     const { email, password } = req.body || {};
     const user = await User.findOne({

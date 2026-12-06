@@ -8,8 +8,13 @@ import productRoutes from './routes/products.js';
 import orderRoutes from './routes/orders.js';
 import { tidyBody } from './middleware/tidy.js';
 import imageRoutes from './routes/images.js';
+import { securityHeaders } from './middleware/security.js';
 
 export const app = express();
+// Render pone un proxy delante: así req.ip es la IP real (para el límite de intentos).
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
+app.use(securityHeaders);
 
 app.use(
   cors({

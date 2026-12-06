@@ -32,3 +32,6 @@ services:
         value: 30d
       - key: SHOW_DEMO_ACCOUNTS
         value: "false"
+      # Ponlo en "false" cuando haya negocios reales (oculta los de ejemplo).
+      - key: SHOW_DEMO_DATA
+        value: "true"

@@ -262,6 +262,10 @@ export function Profile() {
 
         <hr className="sep" />
 
+        <Link className="btn btn-g" to="/privacidad">
+          <Icon name="info" />
+          Privacidad
+        </Link>
         <button
           type="button"
           className="btn btn-g"

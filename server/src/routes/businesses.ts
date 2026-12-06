@@ -16,6 +16,7 @@ import {
 import { cleanPhone, uniqueSlug } from '../services/util.js';
 import { businessJSON, byDistance, cleanGeo, originFrom } from '../services/geo.js';
 import { cleanImageId, releaseImage } from './images.js';
+import { readiness, visibleBusinessIds } from '../services/visibility.js';
 
 const router = Router();
 
@@ -35,6 +36,7 @@ router.get(
       filter.$or = [{ name: rx }, { rubro: rx }, { description: rx }];
     }
     const origin = originFrom(req.query);
+    filter._id = { $in: [...(await visibleBusinessIds())] };
     const found = await Business.find(filter);
     const businesses = found.map((business) => businessJSON(business, origin)).sort(byDistance);
     res.json({ businesses });
@@ -60,7 +62,11 @@ router.get(
     const orders = await Order.find({ business: business._id }).select(
       'status date time'
     );
-    res.json({ business, products, orders });
+    const visibility = readiness(
+      business,
+      products.filter((product) => product.active).length
+    );
+    res.json({ business, products, orders, visibility });
   })
 );
 

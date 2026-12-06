@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Art } from '../../components/Art';
 import { PhotoInput } from '../../components/PhotoInput';
+import { SellerSetup } from '../../components/SellerSetup';
 import { Header, TabBar } from '../../components/Chrome';
 import { Icon } from '../../components/Icon';
 import { Empty, ErrorBanner, Field, Sheet } from '../../components/UI';
@@ -165,6 +166,7 @@ export function SellerProfile() {
     <div className="scr">
       <Header title="Perfil del negocio" big back={false} />
       <div className="content">
+        <SellerSetup business={business} visibility={data?.visibility} />
         <button
           type="button"
           className="hero biz-photo"

@@ -2,6 +2,13 @@ import { Router } from 'express';
 import mongoose from 'mongoose';
 import { Image } from '../models/Image.js';
 import { asyncHandler, requireAuth, requireRole } from '../middleware/auth.js';
+import { rateLimit } from '../middleware/security.js';
+
+const uploadLimit = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 40,
+  message: 'Subiste muchas fotos seguidas. Espera un rato y vuelve a intentarlo.',
+});
 
 const router = Router();
 const TYPES = ['image/webp', 'image/jpeg', 'image/png'];
@@ -10,6 +17,7 @@ const MAX_BYTES = 700 * 1024;
 /** POST /api/images — sube una foto ya achicada (data URL en base64). */
 router.post(
   '/',
+  uploadLimit,
   requireAuth,
   requireRole('seller'),
   asyncHandler(async (req, res) => {
